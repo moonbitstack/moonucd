@@ -1,6 +1,7 @@
 ///|
 /// Everything the documentation site's inspector shows for the code point
 /// `cp`, as a JSON object; `null` when `cp` is not a Unicode scalar value.
+#export_name("inspect")
 pub fn inspect(cp : Int32) -> String {
   guard cp.to_char() is Some(ch) else { return "null" }
   facts(ch).stringify()
@@ -11,6 +12,7 @@ pub fn inspect(cp : Int32) -> String {
 /// clusters, words and sentences with their offsets and widths, where a line
 /// may break and between which classes, the four normalization forms, and the
 /// case forms of every character.
+#export_name("analyse")
 pub fn analyse(text : String) -> String {
   let json : Json = {
     "codepoints": Json(text.iter().count()),

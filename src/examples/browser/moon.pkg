@@ -12,5 +12,7 @@ import {
 }
 
 options(
-  link: { "js": { "exports": [ "inspect", "analyse" ], "format": "esm" } },
+  link: { "js": { "format": "esm" } },
 )
+
+pkgtype(kind: "foreign_library")
