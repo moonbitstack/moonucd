@@ -1,6 +1,6 @@
 name = "moonbitstack/moonucd"
 
-version = "0.2.2"
+version = "0.3.0"
 
 readme = "README.md"
 
@@ -43,7 +43,8 @@ keywords = [
   "age",
   "uax44",
   "emoji",
-  "moonbit",
+  "icu4x",
+  "unicodedata",
 ]
 
 description = "The Unicode Character Database for MoonBit."

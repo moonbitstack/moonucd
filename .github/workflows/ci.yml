@@ -133,3 +133,16 @@ jobs:
           persist-credentials: false
       - name: conformance table matches vectors
         run: python3 scripts/conformance.py --check
+
+      - name: install moonbit
+        run: |
+          curl -fsSL https://cli.moonbitlang.com/install/unix.sh | bash
+          echo "$HOME/.moon/bin" >> "$GITHUB_PATH"
+
+      - name: install system deps (z3)
+        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends z3
+
+      - name: formal proof (moon prove)
+        run: |
+          moon update
+          moon prove src/laws

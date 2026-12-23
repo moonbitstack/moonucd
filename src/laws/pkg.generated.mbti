@@ -1,0 +1,15 @@
+// Generated file, DON'T EDIT IT
+package "moonbitstack/moonucd/laws"
+
+// Values
+pub fn law_ascii_is_scalar_bmp(Int32) -> Bool
+
+pub fn law_scalar_excludes_surrogate(Int32) -> Bool
+
+// Errors
+
+// Types and methods
+
+// Type aliases
+
+// Traits
