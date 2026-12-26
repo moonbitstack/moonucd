@@ -1,3 +1,7 @@
 import {
+  "moonbitstack/moonucd/trie",
+}
+
+import {
   "moonbitstack/moonucd/name",
 } for "test"

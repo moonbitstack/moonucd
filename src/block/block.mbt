@@ -8,9 +8,11 @@ pub fn version() -> String {
 /// The block `ch` belongs to, or `None` for the code points that sit in no
 /// block at all.
 pub fn block(ch : Char) -> String? {
-  match find_run(block_starts, block_ends, ch.to_int()) {
-    Some(i) => Some(block_names[i])
-    None => None
+  let id = block_trie.get_raw(ch.to_int())
+  if id == 0 {
+    None
+  } else {
+    Some(block_name_lex.get(id - 1))
   }
 }
 
@@ -22,8 +24,9 @@ pub fn block(ch : Char) -> String? {
 pub fn range(name : StringView) -> (Char, Char)? {
   match find_key(name) {
     Some(i) => {
-      let a = block_starts[loose_values[i]]
-      let b = block_ends[loose_values[i]]
+      let idx = @trie.u16_le(loose_values, i * 2)
+      let a = @trie.u24_le(block_starts, idx * 3)
+      let b = @trie.u24_le(block_ends, idx * 3)
       Some((a.unsafe_to_char(), b.unsafe_to_char()))
     }
     None => None
@@ -51,17 +54,18 @@ fn loose_key(name : StringView) -> String {
 ///|
 fn find_key(name : StringView) -> Int32? {
   let key = loose_key(name)
-  let mut a = 0
-  let mut b = loose_keys.length()
+  let n = loose_key_lex.length()
+  let mut a : Int32 = 0
+  let mut b = n
   while a < b {
     let mid = (a + b) / 2
-    if compare_key(loose_keys[mid], key) < 0 {
+    if compare_key(loose_key_lex.get(mid), key) < 0 {
       a = mid + 1
     } else {
       b = mid
     }
   }
-  if a < loose_keys.length() && compare_key(loose_keys[a], key) == 0 {
+  if a < n && compare_key(loose_key_lex.get(a), key) == 0 {
     Some(a)
   } else {
     None
@@ -87,32 +91,4 @@ fn compare_key(a : String, b : String) -> Int32 {
   } else {
     0
   }
-}
-
-///|
-/// The run holding `cp`, by binary search over sorted, disjoint runs: the last
-/// run that starts at or before `cp`, then a check that it also ends at or
-/// after `cp`.
-fn find_run(
-  starts : FixedArray[Int32],
-  ends : FixedArray[Int32],
-  cp : Int32,
-) -> Int32? {
-  let mut a = 0
-  let mut b = starts.length()
-  while a < b {
-    let mid = (a + b) / 2
-    if starts[mid] <= cp {
-      a = mid + 1
-    } else {
-      b = mid
-    }
-  }
-  if a > 0 {
-    let i = a - 1
-    if ends[i] >= cp {
-      return Some(i)
-    }
-  }
-  None
 }

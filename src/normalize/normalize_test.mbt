@@ -125,3 +125,80 @@ test "is_normalized" {
 test "the vectors hold every source line the official file has" {
   assert_eq(nt_source_bounds.length() - 1, nt_source_count)
 }
+
+///|
+test "quick_check agrees with is_normalized across forms" {
+  assert_eq(@normalize.quick_check(NFC, "hello ASCII 123"), @normalize.Yes)
+  assert_eq(@normalize.quick_check(NFD, "hello ASCII 123"), @normalize.Yes)
+  assert_eq(@normalize.quick_check(NFC, "A\u{030A}"), @normalize.Maybe)
+  assert_eq(@normalize.quick_check(NFD, "\u{00C5}"), @normalize.No)
+  assert_eq(@normalize.quick_check(NFKC, "\u{00BC}"), @normalize.No)
+  assert_eq(@normalize.quick_check(NFC, "a\u{0301}\u{0323}"), @normalize.No)
+  // Verify quick_check never contradicts is_normalized on a wide sample of official vectors.
+  let cps : Array[Int32] = []
+  for ch in nt_sources_concat {
+    cps.push(ch.to_int())
+  }
+  let n = nt_source_bounds.length() - 1
+  for i = 0; i < n; i = i + 25 {
+    let sb = StringBuilder()
+    for k in nt_source_bounds[i]..<nt_source_bounds[i + 1] {
+      sb.write_char(cps[k].unsafe_to_char())
+    }
+    let s = sb.to_string()
+    for
+      form in [@normalize.NFC, @normalize.NFD, @normalize.NFKC, @normalize.NFKD] {
+      let norm = @normalize.normalize(form, s)
+      let want = norm == s
+      assert_eq(@normalize.is_normalized(form, s), want)
+      match @normalize.quick_check(form, s) {
+        Yes => assert_true(want)
+        No => assert_true(!want)
+        Maybe => ()
+      }
+    }
+  }
+}
+
+///|
+test "streaming Normalizer and normalize_iter match normalize bit-identically" {
+  let samples = [
+    "", "hello", "A\u{030A}e\u{0301}", "\u{1100}\u{1161}\u{11A8}", "\u{00C5}\u{0323}\u{0301}\u{FB03}\u{00BC}",
+    "가나다라\u{0301}\u{0323}",
+  ]
+  for s in samples {
+    for
+      form in [@normalize.NFC, @normalize.NFD, @normalize.NFKC, @normalize.NFKD] {
+      let want = @normalize.normalize(form, s)
+      let streamed = String::from_iter(
+        @normalize.normalize_iter(form, s.iter()),
+      )
+      assert_eq(streamed, want)
+    }
+  }
+}
+
+///|
+test "stream_safe inserts CGJ after 30 consecutive non-starters" {
+  let sb = StringBuilder()
+  sb.write_char('a')
+  for _ in 0..<500 {
+    sb.write_char('\u{0301}')
+  }
+  let safe = @normalize.stream_safe(sb.to_string())
+  let mut run = 0
+  let mut cgjs = 0
+  for ch in safe {
+    if ch == '\u{034F}' {
+      cgjs += 1
+      run = 0
+    } else if @normalize.combining(ch) > 0 {
+      run += 1
+      assert_true(run <= 30)
+    } else {
+      run = 0
+    }
+  }
+  assert_eq(cgjs, 16)
+  assert_eq(@normalize.stream_safe("plain ASCII"), "plain ASCII")
+}

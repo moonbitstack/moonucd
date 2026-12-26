@@ -1,0 +1,9 @@
+import {
+  "moonbitstack/moonucd/normalize",
+  "moonbitstack/moonucd/trie",
+}
+
+import {
+  "moonbitstack/moonucd",
+  "moonbitstack/moonucd/ident",
+} for "test"

@@ -8,22 +8,32 @@ import re
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 PACKAGES = [
     ("moonucd", "src", "What a character is and how it changes case."),
+    ("trie", "src/trie", "Three-stage shift `CodePointTrie` and front-coded `PrefixLexicon` over compact `Bytes` slabs."),
     ("age", "src/age", "The Unicode version that first assigned a code point."),
     ("block", "src/block", "The block a code point sits in, and the range of a block."),
     ("name", "src/name", "The name of a code point, and the code point a name names."),
     ("script", "src/script", "The script of a code point, and the scripts it is shared with."),
     ("normalize", "src/normalize", "The four normalization forms of UAX #15, combining classes and decompositions."),
-    ("width", "src/width", "Terminal cells and East Asian Width."),
+    ("emoji", "src/emoji", "UTS #51 RGI emoji classification and sequence prefix matching."),
+    ("width", "src/width", "East Asian Width and cluster/emoji-aware terminal cell width with ANSI stripping."),
     ("segment", "src/segment", "Grapheme clusters, words and sentences, by UAX #29."),
-    ("linebreak", "src/linebreak", "Line-break opportunities, by UAX #14."),
+    ("linebreak", "src/linebreak", "UAX #14 line breaking with CSS Text Level 4 styles, open `Tailoring`, and `LineBreakStream`."),
+    ("bidi", "src/bidi", "UAX #9 Bidirectional Algorithm with N0 paired brackets, `bmg` mirroring, and L1–L4 visual reordering."),
+    ("ident", "src/ident", "UAX #31 fast identifier and pattern syntax checks (`XID_*`, `ID_*`, `Pattern_*`)."),
+    ("security", "src/security", "UTS #39 confusables skeleton, 6-level restriction checks, and CVE-2021-42574 BiDi Trojan detection."),
+    ("collate", "src/collate", "UTS #10 UCA DUCET binary-comparable `sort_key`, `compare_uca`, `u-kn` numeric sort, open `Tailoring` and `uca_find`."),
 ]
-DECL = re.compile(r"^pub(?:\((?:all|open)\))?\s+(fn|let|struct|enum|suberror|trait|type)\s+([A-Za-z_]\w*(?:::[A-Za-z_]\w*)?)")
-TRAIT_METHODS = re.compile(r"::(equal|not_equal|output|to_string|to_repr|hash|hash_combine|compare)\(")
+DECL = re.compile(
+    r"^(?:pub(?:\((?:all|open)\))?\s+)?(?:(fn)(?:\[[^\]]*\])?|(let|struct|enum|suberror|trait|type))\s+([A-Za-z_]\w*(?:::[A-Za-z_]\w*)?)"
+)
+TRAIT_METHODS = re.compile(
+    r"::(equal|not_equal|output|to_string|to_repr|hash|hash_combine|compare)\("
+)
 
 
 def sources(folder):
     for path in sorted((ROOT / folder).glob("*.mbt")):
-        if not path.name.endswith("_test.mbt"):
+        if not path.name.endswith("_test.mbt") and not path.name.endswith(".g.mbt"):
             yield path.read_text(encoding="utf-8").splitlines()
 
 
@@ -44,9 +54,11 @@ def docs_of(folder):
                 continue
             m = DECL.match(line)
             if m:
+                kind = m.group(1) or m.group(2)
+                name = m.group(3)
                 if pending:
-                    out[m.group(2)] = "\n".join(pending)
-                owner = m.group(2) if m.group(1) == "enum" and line.rstrip().endswith("{") else None
+                    out[name] = "\n".join(pending)
+                owner = name if kind == "enum" and line.rstrip().endswith("{") else None
                 pending = []
                 continue
             if owner:
@@ -65,7 +77,15 @@ def items_of(folder):
     lines = (ROOT / folder / "pkg.generated.mbti").read_text(encoding="utf-8").splitlines()
     items, block = [], None
     derives = []
+    in_import = False
     for line in lines:
+        if line == "import {":
+            in_import = True
+            continue
+        if in_import:
+            if line == "}":
+                in_import = False
+            continue
         m = re.match(r"#derive\((.*)\)$", line)
         if m:
             derives = [part.strip().split(".")[-1] for part in m.group(1).split(",")]
@@ -77,25 +97,44 @@ def items_of(folder):
             else:
                 block["variants"].append(line.strip())
             continue
-        m = re.match(r"pub(?:\((?:all|open)\))?\s+(enum|struct|suberror)\s+(\w+)", line)
+        m = re.match(r"pub(?:\((?:all|open)\))?\s+(enum|struct|suberror|trait)\s+(\w+)", line)
         if m:
-            block = {"kind": m.group(1), "name": m.group(2), "sig": line.rstrip(" {"), "variants": [], "derives": derives}
+            block = {
+                "kind": m.group(1),
+                "name": m.group(2),
+                "sig": line.rstrip(" {"),
+                "variants": [],
+                "derives": derives,
+            }
             derives = []
             if not line.rstrip().endswith("{"):
                 items.append(block)
                 block = None
             continue
-        m = re.match(r"pub fn (\w+)::(\w+)", line)
+        m = re.match(r"(?:pub\s+)?type\s+(\w+)", line)
+        if m:
+            items.append({"kind": "type", "name": m.group(1), "sig": line, "variants": [], "derives": derives})
+            derives = []
+            continue
+        m = re.match(r"pub let (\w+)\s*:", line)
+        if m:
+            items.append({"kind": "let", "name": m.group(1), "sig": line})
+            continue
+        m = re.match(r"pub fn(?:\[[^\]]*\])?\s+(\w+)::(\w+)", line)
         if m:
             items.append({"kind": "method", "name": m.group(1) + "::" + m.group(2), "sig": line, "owner": m.group(1)})
             continue
-        m = re.match(r"pub fn (\w+)", line)
+        m = re.match(r"pub fn(?:\[[^\]]*\])?\s+(\w+)", line)
         if m:
             items.append({"kind": "fn", "name": m.group(1), "sig": line})
             continue
         m = re.match(r"pub impl (\w+) for (\w+)", line)
         if m:
             items.append({"kind": "impl", "name": m.group(1), "sig": line, "owner": m.group(2)})
+            continue
+        m = re.match(r"pub using\s+@\w+\s+\{type\s+(\w+)\}", line)
+        if m:
+            items.append({"kind": "type", "name": m.group(1), "sig": line, "variants": [], "derives": []})
     return items
 
 
@@ -110,8 +149,6 @@ def inline(text):
 
 
 def prose(text):
-    """A doc comment: its prose as paragraphs, and the example it carries as a
-    code block, which is what `mbt check` comments are written for."""
     if not text:
         return ""
     out, pos = [], 0
@@ -133,12 +170,15 @@ def anchor(pkg, name):
 
 
 def declared(folder):
-    """Every public name the interface file declares, so that nothing it lists
-    can be left off the page. A trait method is listed too: it is shown through
-    the `pub impl` line of its type."""
     names, impls = set(), set()
     for line in (ROOT / folder / "pkg.generated.mbti").read_text(encoding="utf-8").splitlines():
-        m = re.match(r"pub(?:\(all\)|\(open\))?\s+(?:fn|let|struct|enum|suberror|trait|type|typealias)\s+([A-Za-z_]\w*(?:::[A-Za-z_]\w*)?)", line)
+        m = re.match(
+            r"pub(?:\(all\)|\(open\))?\s+(?:fn(?:\[[^\]]*\])?|let|struct|enum|suberror|trait|type|typealias)\s+([A-Za-z_]\w*(?:::[A-Za-z_]\w*)?)",
+            line,
+        )
+        if m:
+            names.add(m.group(1))
+        m = re.match(r"^type\s+([A-Za-z_]\w*)", line)
         if m:
             names.add(m.group(1))
         m = re.match(r"pub impl \w+ for (\w+)", line)
@@ -153,8 +193,8 @@ def render():
         docs, items = docs_of(folder), items_of(folder)
         declared_names, impls_rendered = declared(folder)
         route = "moonbitstack/moonucd" if pkg == "moonucd" else f"moonbitstack/moonucd/{pkg}"
-        types = [i for i in items if i["kind"] in ("enum", "struct", "suberror")]
-        fns = [i for i in items if i["kind"] == "fn"]
+        types = [i for i in items if i["kind"] in ("enum", "struct", "suberror", "trait", "type")]
+        fns = [i for i in items if i["kind"] in ("fn", "let")]
         methods, impls = {}, {}
         for i in items:
             if i["kind"] == "method" and not TRAIT_METHODS.search(i["sig"]):
@@ -169,7 +209,7 @@ def render():
         body.append(prose(intro))
         for f in fns:
             body.append(f'<div class="entry" id="{anchor(pkg, f["name"])}">')
-            body.append(f'<h3><span class="kind">fn</span>{f["name"]}</h3>')
+            body.append(f'<h3><span class="kind">{f["kind"]}</span>{f["name"]}</h3>')
             body.append(sig(f["sig"]) + prose(docs.get(f["name"], "")) + "</div>")
         for t in types:
             body.append(f'<div class="entry" id="{anchor(pkg, t["name"])}">')

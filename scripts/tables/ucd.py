@@ -29,6 +29,25 @@ def fetch(version, name):
     return path.read_text(encoding="utf-8")
 
 
+def fetch_extra(version, rel, urls):
+    """Fetch a non-UCD Unicode file (emoji, security, uca) into the version cache."""
+    path = CACHE / version / rel
+    if not path.exists():
+        path.parent.mkdir(parents=True, exist_ok=True)
+        last_err = None
+        for url in urls:
+            try:
+                req = urllib.request.Request(url, headers={"User-Agent": "moonucd-generator"})
+                with urllib.request.urlopen(req, timeout=60) as r:
+                    path.write_bytes(r.read())
+                break
+            except Exception as err:
+                last_err = err
+        else:
+            raise RuntimeError(f"failed to fetch {rel}: {last_err}")
+    return path.read_text(encoding="utf-8")
+
+
 def fetch_member(version, archive, member):
     """The text of one file inside a UCD archive, downloaded once and cached
     under the member's own name."""
@@ -285,3 +304,223 @@ def write(path, lines):
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text("\n".join(lines) + "\n", encoding="utf-8", newline="\n")
     print(f"wrote {path.relative_to(ROOT)}")
+
+
+def pack_u8(values):
+    return bytes(v & 0xFF for v in values)
+
+
+def pack_u16_le(values):
+    out = bytearray(len(values) * 2)
+    for i, v in enumerate(values):
+        out[i * 2] = v & 0xFF
+        out[i * 2 + 1] = (v >> 8) & 0xFF
+    return bytes(out)
+
+
+def pack_u24_le(values):
+    out = bytearray(len(values) * 3)
+    for i, v in enumerate(values):
+        out[i * 3] = v & 0xFF
+        out[i * 3 + 1] = (v >> 8) & 0xFF
+        out[i * 3 + 2] = (v >> 16) & 0xFF
+    return bytes(out)
+
+
+def pack_u32_le(values):
+    out = bytearray(len(values) * 4)
+    for i, v in enumerate(values):
+        out[i * 4] = v & 0xFF
+        out[i * 4 + 1] = (v >> 8) & 0xFF
+        out[i * 4 + 2] = (v >> 16) & 0xFF
+        out[i * 4 + 3] = (v >> 24) & 0xFF
+    return bytes(out)
+
+
+def encode_varint(v):
+    if v < 0:
+        raise ValueError(f"negative varint: {v}")
+    out = bytearray()
+    while True:
+        b = v & 0x7F
+        v >>= 7
+        if v:
+            out.append(b | 0x80)
+        else:
+            out.append(b)
+            return bytes(out)
+
+
+def encode_ranges(ranges):
+    """Delta-varint encode sorted disjoint inclusive (start, end) ranges."""
+    out = bytearray()
+    prev = -1
+    for lo, hi in ranges:
+        out.extend(encode_varint(lo - prev - 1))
+        out.extend(encode_varint(hi - lo))
+        prev = hi
+    return bytes(out)
+
+
+def encode_delta_cps(cps, block_size=16):
+    """Block-indexed delta-varint encoding of sorted code points."""
+    block_cps = []
+    block_offsets = []
+    deltas = bytearray()
+    for i in range(0, len(cps), block_size):
+        chunk = cps[i : i + block_size]
+        block_cps.append(chunk[0])
+        block_offsets.append(len(deltas))
+        prev = chunk[0]
+        for cp in chunk[1:]:
+            deltas.extend(encode_varint(cp - prev))
+            prev = cp
+    return pack_u24_le(block_cps), pack_u24_le(block_offsets), bytes(deltas)
+
+
+def encode_prefix_lexicon(strings, block_size=16):
+    """Front-coded ASCII prefix lexicon grouped in blocks of `block_size`."""
+    block_offsets = []
+    entries = bytearray()
+    for i in range(0, len(strings), block_size):
+        block_offsets.append(len(entries))
+        prev = b""
+        for s in strings[i : i + block_size]:
+            raw = s.encode("ascii")
+            plen = 0
+            limit = min(len(prev), len(raw), 255)
+            while plen < limit and prev[plen] == raw[plen]:
+                plen += 1
+            suffix = raw[plen:]
+            if len(suffix) > 255:
+                raise ValueError(f"suffix too long: {s!r}")
+            entries.append(plen)
+            entries.append(len(suffix))
+            entries.extend(suffix)
+            prev = raw
+    return pack_u24_le(block_offsets), bytes(entries)
+
+
+def build_trie(values, default=0, width=1):
+    """Build compact 3-stage CodePointTrie Bytes slabs over 0..0x10FFFF.
+
+    `values` may be a dict `{cp: int}` or a sequence of length 0x110000.
+    Returns `(bmp_index, supp_l1, supp_l2, data)`.
+    """
+    is_dict = isinstance(values, dict)
+    leaf_map = {}
+    leaf_list = []
+
+    def pack_block(base):
+        blk = bytearray(64 * width)
+        for j in range(64):
+            v = values.get(base + j, default) if is_dict else values[base + j]
+            off = j * width
+            blk[off] = v & 0xFF
+            if width >= 2:
+                blk[off + 1] = (v >> 8) & 0xFF
+            if width >= 3:
+                blk[off + 2] = (v >> 16) & 0xFF
+            if width >= 4:
+                blk[off + 3] = (v >> 24) & 0xFF
+        key = bytes(blk)
+        idx = leaf_map.get(key)
+        if idx is None:
+            idx = len(leaf_list)
+            leaf_map[key] = idx
+            leaf_list.append(key)
+        return idx
+
+    bmp_ids = [pack_block(b << 6) for b in range(1024)]
+    l2_map = {}
+    l2_list = []
+    supp_l1_ids = []
+    for l1 in range(256):
+        l2_ids = [pack_block(0x10000 + (l1 << 12) + (l2 << 6)) for l2 in range(64)]
+        l2_key = pack_u16_le(l2_ids)
+        l2_idx = l2_map.get(l2_key)
+        if l2_idx is None:
+            l2_idx = len(l2_list)
+            l2_map[l2_key] = l2_idx
+            l2_list.append(l2_key)
+        supp_l1_ids.append(l2_idx)
+
+    if len(leaf_list) >= 65536 or len(l2_list) >= 65536:
+        raise ValueError("CodePointTrie block table overflow (>65535)")
+    return (
+        pack_u16_le(bmp_ids),
+        pack_u16_le(supp_l1_ids),
+        b"".join(l2_list),
+        b"".join(leaf_list),
+    )
+
+
+def _escape_bytes(chunk):
+    out = []
+    for b in chunk:
+        if 0x20 <= b <= 0x7E and b not in (0x22, 0x5C):
+            out.append(chr(b))
+        else:
+            out.append(f"\\x{b:02x}")
+    return "".join(out)
+
+
+def mbt_bytes(name, data, max_line_chars=3000, parts_per_seg=16):
+    """Emit a MoonBit `Bytes` constant with bounded line length and `///|` segments
+    so neither the 65535-column limit nor `text_segment_excceed` can ever trigger."""
+    # Partition `data` into byte slices whose escaped form is <= max_line_chars.
+    slices = []
+    cur = []
+    cur_len = 0
+    for b in data:
+        if 0x20 <= b <= 0x7E and b not in (0x22, 0x5C):
+            tok = chr(b)
+        else:
+            tok = f"\\x{b:02x}"
+        if cur_len + len(tok) > max_line_chars and cur:
+            slices.append("".join(cur))
+            cur = [tok]
+            cur_len = len(tok)
+        else:
+            cur.append(tok)
+            cur_len += len(tok)
+    if cur:
+        slices.append("".join(cur))
+    if not slices:
+        return f'let {name} : Bytes = b""'
+    if len(slices) == 1:
+        return f'let {name} : Bytes = b"{slices[0]}"'
+    lines = []
+    seg_names = []
+    for si in range(0, len(slices), parts_per_seg):
+        seg = slices[si : si + parts_per_seg]
+        sname = f"{name}_s{si // parts_per_seg}"
+        seg_names.append(sname)
+        body = "\n".join(f'  b"{s}",' for s in seg)
+        lines.append(f"///|\nlet {sname} : Bytes = @trie.concat_bytes([\n{body}\n])")
+    if len(seg_names) == 1:
+        lines[-1] = lines[-1].replace(f"let {seg_names[0]} : Bytes =", f"let {name} : Bytes =", 1)
+    else:
+        lines.append(
+            f"///|\nlet {name} : Bytes = @trie.concat_bytes([" + ", ".join(seg_names) + "])"
+        )
+    return "\n".join(lines)
+
+
+def mbt_trie(prefix, values, default=0, width=1):
+    """Emit `CodePointTrie` Bytes slabs and a raw trie binding `{prefix}_trie`."""
+    bmp, l1, l2, data = build_trie(values, default=default, width=width)
+    lines = [
+        "///|",
+        mbt_bytes(f"{prefix}_bmp", bmp),
+        "///|",
+        mbt_bytes(f"{prefix}_l1", l1),
+        "///|",
+        mbt_bytes(f"{prefix}_l2", l2),
+        "///|",
+        mbt_bytes(f"{prefix}_data", data),
+        "///|",
+        f"let {prefix}_trie : @trie.CodePointTrie[Int32] = @trie.CodePointTrie::raw({prefix}_bmp, {prefix}_l1, {prefix}_l2, {prefix}_data, {width})",
+    ]
+    total = len(bmp) + len(l1) + len(l2) + len(data)
+    return "\n".join(lines), total

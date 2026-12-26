@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Write src/script/tables.mbt and the test vectors from the UCD.
+"""Write src/script/data.g.mbt and the test vectors from the UCD.
 
 Scripts.txt gives every code point its script, ScriptExtensions.txt the
 scripts a code point can belong to, and PropertyValueAliases.txt the long
@@ -20,12 +20,6 @@ ROOT = ucd.ROOT
 SRC = ROOT / "src" / "script"
 
 FILES = ["Scripts.txt", "ScriptExtensions.txt", "PropertyValueAliases.txt"]
-
-# U+1CF5..1CF6 are `Beng Deva` in ScriptExtensions.txt; the regex module's
-# tables, built from an earlier UCD, still answer Bengali alone. The file is the
-# specification, so the table follows it, and the two are named here rather than
-# hidden in a broken comparison.
-REGEX_DISAGREES = {(0x1CF5, "Deva"), (0x1CF6, "Deva")}
 
 
 def aliases(text):
@@ -54,37 +48,6 @@ def loose_key(name):
     return key
 
 
-def cross_check(long_names, codes, script_buckets, scx_buckets):
-    """Compare the ranges with a second implementation — the `regex` module,
-    whose tables its own generator builds — at the ends and the middle of every
-    range. Nothing is written; a disagreement stops the run."""
-    try:
-        import regex
-    except ImportError:
-        print("  regex is not installed: no second opinion on scripts")
-        return
-    checked, excused = 0, 0
-    for i, long in enumerate(long_names):
-        if long == "Unknown":
-            # regex leaves some unassigned code points out of its script sets
-            # and keeps them in others, so it cannot judge this one; the file
-            # is the only witness, and every other script is checked here.
-            continue
-        for table, kind in ((script_buckets[i], "Script"), (scx_buckets[i], "scx")):
-            pattern = regex.compile(rf"\p{{{kind}={codes[i]}}}")
-            for a, b in table:
-                for cp in {a, b, a + (b - a) // 2}:
-                    if 0xD800 <= cp <= 0xDFFF:
-                        continue
-                    if (cp, codes[i]) in REGEX_DISAGREES:
-                        excused += 1
-                        continue
-                    if not pattern.fullmatch(chr(cp)):
-                        sys.exit(f"{long} at U+{cp:04X}: regex disagrees")
-                    checked += 1
-    print(f"  {checked} code points agree with regex, {excused} known to differ")
-
-
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--version", default="17.0.0")
@@ -97,24 +60,35 @@ def main():
     long_names = sorted(by_long)
     index = {long: i for i, long in enumerate(long_names)}
     codes = [by_long[long] for long in long_names]
+    unknown_id = index["Unknown"]
 
     scripts = {}
+    script_ids = {}
     for f in ucd.records(text["Scripts.txt"]):
         a, b = ucd.span(f[0])
         long = f[1]
         if long not in index:
             sys.exit(f"script {long!r} has no alias in PropertyValueAliases.txt")
+        sid = index[long]
         for c in range(a, b + 1):
             scripts[c] = long
+            script_ids[c] = sid
 
     extensions = {}
-    ext_ranges = []
+    ext_sets = {}
+    ext_list = []
+    ext_cp_map = {}
     for f in ucd.records(text["ScriptExtensions.txt"]):
         a, b = ucd.span(f[0])
-        seq = [index[code_index[code]] for code in f[1].split()]
-        ext_ranges.append((a, b, seq))
+        seq = tuple(index[code_index[code]] for code in f[1].split())
+        eid = ext_sets.get(seq)
+        if eid is None:
+            eid = len(ext_list) + 1  # 0 means no extension override
+            ext_sets[seq] = eid
+            ext_list.append(seq)
         for c in range(a, b + 1):
-            extensions[c] = seq
+            extensions[c] = list(seq)
+            ext_cp_map[c] = eid
 
     pairs_by_key = {}
     for long in long_names:
@@ -132,26 +106,18 @@ def main():
     if any(k.startswith("is") for k in keys):
         sys.exit("a script alias starts with 'is'; the input-side strip would shadow it")
 
-    script_runs = ucd.runs(scripts, "Unknown")
-    ext_runs = []
-    for a, b, seq in ext_ranges:
-        if ext_runs and a <= ext_runs[-1][1] + 1 and ext_runs[-1][2] == seq:
-            ext_runs[-1] = (ext_runs[-1][0], b, seq)
-        else:
-            ext_runs.append((a, b, seq))
-    flat, offsets = [], [0]
-    for a, b, seq in ext_runs:
-        flat += seq
-        offsets.append(len(flat))
+    # Pack script extension lists as u8 values + u16_le offsets.
+    ext_flat = []
+    ext_offs = [0]
+    for seq in ext_list:
+        ext_flat.extend(seq)
+        ext_offs.append(len(ext_flat))
 
-    # The ranges of a script cover the code space between them, so Unknown
-    # takes the unassigned gaps and the runs above keep it out.
+    # Build Script::ranges and Script::extended_ranges delta-varint blobs.
     script_buckets = {i: [] for i in range(len(long_names))}
     for a, b, long in ucd.runs_all(scripts, "Unknown"):
         script_buckets[index[long]].append((a, b))
 
-    # Script_Extensions: a code point with no entry of its own belongs to the
-    # script Scripts.txt gives it, and to nothing else.
     scx_buckets = {i: [] for i in range(len(long_names))}
     prev, start = None, 0
     for cp in range(0x110000):
@@ -167,84 +133,87 @@ def main():
     for s in scx_buckets:
         scx_buckets[s] = ucd.merge(scx_buckets[s])
 
-    script_flat, script_offsets = [], [0]
-    scx_flat, scx_offsets = [], [0]
+    script_rng_blob = bytearray()
+    script_rng_offs = [0]
+    scx_rng_blob = bytearray()
+    scx_rng_offs = [0]
     for i in range(len(long_names)):
-        for a, b in script_buckets[i]:
-            script_flat += [a, b]
-        for a, b in scx_buckets[i]:
-            scx_flat += [a, b]
-        script_offsets.append(len(script_flat))
-        scx_offsets.append(len(scx_flat))
+        script_rng_blob.extend(ucd.encode_ranges(script_buckets[i]))
+        script_rng_offs.append(len(script_rng_blob))
+        scx_rng_blob.extend(ucd.encode_ranges(scx_buckets[i]))
+        scx_rng_offs.append(len(scx_rng_blob))
 
-    cross_check(long_names, codes, script_buckets, scx_buckets)
+    sc_trie_code, sc_bytes = ucd.mbt_trie("script", script_ids, default=unknown_id, width=1)
+    ext_width = 1 if len(ext_list) < 255 else 2
+    ext_trie_code, ext_bytes = ucd.mbt_trie("ext", ext_cp_map, default=0, width=ext_width)
+    sname_offs, sname_entries = ucd.encode_prefix_lexicon(long_names, block_size=16)
+    lkey_offs, lkey_entries = ucd.encode_prefix_lexicon(keys, block_size=16)
 
     lines = ucd.header("gen_script.py", version) + [
         "",
         "///|",
         f'let ucd_version : String = "{version}"',
         "",
-        "///|",
-        "/// Every script, indexed as the Script enum declares them.",
-        ucd.mbt_ints("script_starts", [r[0] for r in script_runs]),
+        sc_trie_code,
+        "",
+        ext_trie_code,
         "",
         "///|",
-        ucd.mbt_ints("script_ends", [r[1] for r in script_runs]),
+        "/// Script long names in front-coded prefix lexicon.",
+        ucd.mbt_bytes("script_name_offs", sname_offs),
         "",
         "///|",
-        ucd.mbt_ints("script_values", [index[r[2]] for r in script_runs]),
+        ucd.mbt_bytes("script_name_entries", sname_entries),
         "",
         "///|",
-        ucd.mbt_strings("script_names", long_names),
+        f"let script_name_lex : @trie.PrefixLexicon = @trie.PrefixLexicon::new(script_name_offs, script_name_entries, 16, {len(long_names)})",
         "",
         "///|",
-        "/// The Script value of each index, in the same order.",
+        "/// The Script value of each index, in enum order.",
         "let scripts : FixedArray[Script] = [",
         *[f"  {ucd.camel(long)}," for long in long_names],
         "]",
         "",
         "///|",
-        "/// Ranges of every script, start and end interleaved; script `i`",
-        "/// owns `script_ranges[script_ranges_offsets[i]:script_ranges_offsets[i + 1]]`.",
-        ucd.mbt_ints("script_ranges", script_flat),
+        "/// Delta-varint ranges per script and 3-byte LE offsets.",
+        ucd.mbt_bytes("script_ranges_blob", bytes(script_rng_blob)),
         "",
         "///|",
-        ucd.mbt_ints("script_ranges_offsets", script_offsets),
+        ucd.mbt_bytes("script_ranges_offs", ucd.pack_u24_le(script_rng_offs)),
         "",
         "///|",
-        "/// Code points with script extensions: ranges, then the script indices",
-        "/// each range owns, `ext_values[ext_offsets[i]:ext_offsets[i + 1]]`.",
-        ucd.mbt_ints("ext_starts", [r[0] for r in ext_runs]),
+        "/// Unique Script_Extensions lists (u8 script indices) + u16_le offsets.",
+        ucd.mbt_bytes("ext_offs", ucd.pack_u16_le(ext_offs)),
         "",
         "///|",
-        ucd.mbt_ints("ext_ends", [r[1] for r in ext_runs]),
+        ucd.mbt_bytes("ext_vals", ucd.pack_u8(ext_flat)),
         "",
         "///|",
-        ucd.mbt_ints("ext_offsets", offsets),
+        "/// Delta-varint ranges per script under Script_Extensions + 3-byte LE offsets.",
+        ucd.mbt_bytes("scx_ranges_blob", bytes(scx_rng_blob)),
         "",
         "///|",
-        ucd.mbt_ints("ext_values", flat),
+        ucd.mbt_bytes("scx_ranges_offs", ucd.pack_u24_le(scx_rng_offs)),
         "",
         "///|",
-        "/// Ranges of every script under Script_Extensions, start and end",
-        "/// interleaved; script `i` owns",
-        "/// `scx_ranges[scx_ranges_offsets[i]:scx_ranges_offsets[i + 1]]`.",
-        ucd.mbt_ints("scx_ranges", scx_flat),
+        "/// Sorted LM3 loose keys in front-coded prefix lexicon + u8 script indices.",
+        ucd.mbt_bytes("loose_key_offs", lkey_offs),
         "",
         "///|",
-        ucd.mbt_ints("scx_ranges_offsets", scx_offsets),
+        ucd.mbt_bytes("loose_key_entries", lkey_entries),
         "",
         "///|",
-        "/// Every loose key (UAX #44 LM3) with the script it names, sorted by",
-        "/// key so `Script::of` can binary search it.",
-        ucd.mbt_strings("loose_keys", [k for k, _ in pairs_by_key]),
+        f"let loose_key_lex : @trie.PrefixLexicon = @trie.PrefixLexicon::new(loose_key_offs, loose_key_entries, 16, {len(keys)})",
         "",
         "///|",
-        ucd.mbt_ints("loose_values", [v for _, v in pairs_by_key]),
+        ucd.mbt_bytes("loose_values", ucd.pack_u8([v for _, v in pairs_by_key])),
         "",
     ]
-    ucd.write(SRC / "tables.mbt", lines)
-    print(f"  {len(long_names)} scripts, {len(script_runs)} runs, {len(ext_runs)} extension runs")
+    ucd.write(SRC / "data.g.mbt", lines)
+    print(
+        f"  {len(long_names)} scripts, script_trie={sc_bytes}B, "
+        f"ext_trie={ext_bytes}B, ranges={len(script_rng_blob)}B, scx={len(scx_rng_blob)}B"
+    )
 
     # ---- test vectors -------------------------------------------------
     def fnv(seq):

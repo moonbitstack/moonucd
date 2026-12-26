@@ -1,16 +1,5 @@
 #!/usr/bin/env python3
-"""Write src/normalize/tables.mbt and the test vectors from the UCD.
-
-`moonucd/normalize` answers the Unicode normalization questions:
-`normalize(form, s)` (NFC/NFD/NFKC/NFKD), `is_normalized`, `combining`
-(the canonical combining class) and `decomposition` (the first-level mapping).
-
-The conformance digests below are folded over *unicodedata2* 17.0.0 — the
-Python oracle that actually carries Unicode 17.0.0, unlike the standard
-library's `unicodedata`, which on this machine is still 15.1.0. A second
-generator-side pass replays the real NormalizationTest source lines so the
-MoonBit side can prove it matches the suite without shipping 20k expected
-strings.
+"""Write src/normalize/data.g.mbt and test vectors from the UCD 17.0.0.
 
     python scripts/tables/gen_normalize.py
 """
@@ -38,16 +27,10 @@ def fnv_str(h, s):
 
 
 def fnv_int(h, v):
-    h = ((h ^ (v & 0xFFFFFFFF)) * FNV_PRIME) & 0xFFFFFFFF
-    return h
+    return ((h ^ (v & 0xFFFFFFFF)) * FNV_PRIME) & 0xFFFFFFFF
 
 
 def parse_decomp(field):
-    """(prefix, kind, [targets]) of a UnicodeData field-5 value. `prefix` is the
-    literal text Python's `decomposition` emits before the hex — "" for a
-    canonical mapping, "<tag> " for a compatibility one. `kind` is 0 canonical,
-    1 compatibility; canonical mappings are applied under every form, the
-    compatibility ones only under NFKC/NFKD."""
     field = field.strip()
     if field.startswith("<"):
         tag = field.split()[0]
@@ -58,7 +41,6 @@ def parse_decomp(field):
 
 
 def parse_unicode_data(version):
-    """ccc and decomposition for every code point, ranges expanded."""
     text = ucd.fetch(version, "UnicodeData.txt")
     ccc = {}
     dec = {}
@@ -77,12 +59,14 @@ def parse_unicode_data(version):
         if name.endswith("Last>"):
             start, rc, rd = pending
             for cp in range(start, cp1 + 1):
-                ccc[cp] = rc
+                if rc:
+                    ccc[cp] = rc
                 if rd:
                     dec[cp] = parse_decomp(rd)
             pending = None
             continue
-        ccc[cp0] = ccc_val
+        if ccc_val:
+            ccc[cp0] = ccc_val
         if f[5].strip():
             dec[cp0] = parse_decomp(f[5])
     return ccc, dec
@@ -96,6 +80,33 @@ def parse_exclusions(version):
     return out
 
 
+def parse_quick_check(version):
+    """Parse NFC_QC, NFD_QC, NFKC_QC, NFKD_QC from DerivedNormalizationProps.txt.
+
+    Packed into 1 byte per code point:
+      bits 0..1: NFC_QC  (0=Y, 1=N, 2=M)
+      bits 2..3: NFD_QC  (0=Y, 1=N)
+      bits 4..5: NFKC_QC (0=Y, 1=N, 2=M)
+      bits 6..7: NFKD_QC (0=Y, 1=N)
+    """
+    text = ucd.fetch(version, "DerivedNormalizationProps.txt")
+    shifts = {"NFC_QC": 0, "NFD_QC": 2, "NFKC_QC": 4, "NFKD_QC": 6}
+    val_code = {"Y": 0, "N": 1, "M": 2}
+    qc = {}
+    for f in ucd.records(text):
+        if len(f) < 3 or f[1] not in shifts:
+            continue
+        a, b = ucd.span(f[0])
+        sh = shifts[f[1]]
+        code = val_code[f[2]]
+        if code == 0:
+            continue
+        bits = code << sh
+        for cp in range(a, b + 1):
+            qc[cp] = qc.get(cp, 0) | bits
+    return qc
+
+
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--version", default=VERSION)
@@ -103,23 +114,10 @@ def main():
 
     ccc, dec = parse_unicode_data(version)
     exclusions = parse_exclusions(version)
-
-    # ---- ccc runs: merge consecutive code points sharing a non-zero value ----
-    ccc_runs = []
-    for cp in sorted(ccc):
-        v = ccc[cp]
-        if v == 0:
-            continue
-        if ccc_runs and ccc_runs[-1][1] == cp - 1 and ccc_runs[-1][2] == v:
-            ccc_runs[-1][1] = cp
-        else:
-            ccc_runs.append([cp, cp, v])
-    ccc_starts = [r[0] for r in ccc_runs]
-    ccc_ends = [r[1] for r in ccc_runs]
-    ccc_values = [r[2] for r in ccc_runs]
+    qc = parse_quick_check(version)
 
     # ---- decomposition table (sorted by code point) ----
-    dec_items = sorted(dec.items())  # (cp, (prefix, kind, targets))
+    dec_items = sorted(dec.items())
     dec_keys = [cp for cp, _ in dec_items]
     tag_list = [""]
     tag_index = {"": 0}
@@ -135,13 +133,13 @@ def main():
         dec_targets.extend(targets)
         dec_offsets.append(len(dec_targets))
 
-    # ---- canonical composition pairs (no Hangul; those are algorithmic) ----
+    # ---- canonical composition pairs ----
     pairs = []
     for cp, (_, kind, targets) in dec_items:
         if kind != 0 or len(targets) != 2:
             continue
         a, b = targets
-        if ccc.get(a, 0) != 0:  # non-starter decomposition is excluded
+        if ccc.get(a, 0) != 0:
             continue
         if cp in exclusions:
             continue
@@ -151,68 +149,61 @@ def main():
     comp_b = [p[1] for p in pairs]
     comp_c = [p[2] for p in pairs]
 
-    # ---- emit tables.mbt ----
+    ccc_trie_code, ccc_tb = ucd.mbt_trie("ccc", ccc, default=0, width=1)
+    qc_trie_code, qc_tb = ucd.mbt_trie("qc", qc, default=0, width=1)
+
     lines = ucd.header("gen_normalize.py", version) + [
         "",
         "///|",
         f'let ucd_version : String = "{version}"',
         "",
-        "///|",
-        "/// Non-zero Canonical_Combining_Class runs: a code point not in a run has ccc 0.",
-        ucd.mbt_ints("ccc_starts", ccc_starts, typ="Int"),
+        ccc_trie_code,
+        "",
+        qc_trie_code,
         "",
         "///|",
-        ucd.mbt_ints("ccc_ends", ccc_ends, typ="Int"),
+        f"let dec_count : Int32 = {len(dec_keys)}",
         "",
         "///|",
-        ucd.mbt_ints("ccc_values", ccc_values, typ="Int"),
+        ucd.mbt_bytes("dec_keys", ucd.pack_u24_le(dec_keys)),
         "",
         "///|",
-        "/// Code points that have a decomposition mapping (canonical, kind 0, or",
-        "/// compatibility, kind 1), sorted; paired with dec_offsets / dec_kind / dec_targets.",
-        ucd.mbt_ints("dec_keys", dec_keys, typ="Int"),
+        ucd.mbt_bytes("dec_offsets", ucd.pack_u16_le(dec_offsets)),
         "",
         "///|",
-        "/// Offset into dec_targets where each key's mapping begins (length n + 1).",
-        ucd.mbt_ints("dec_offsets", dec_offsets, typ="Int"),
+        ucd.mbt_bytes("dec_tag", ucd.pack_u8(dec_tag)),
         "",
         "///|",
-        "/// Index into dec_tags for each key: 0 is a canonical mapping, any",
-        "/// other index is a compatibility tag such as \"<noBreak> \".",
-        ucd.mbt_ints("dec_tag", dec_tag, typ="Int"),
-        "",
-        "///|",
-        "/// The literal decomposition prefixes emitted by `decomposition`.",
         ucd.mbt_strings("dec_tags", tag_list),
         "",
         "///|",
-        "/// The concatenation of every decomposition's target code points.",
-        ucd.mbt_ints("dec_targets", dec_targets, typ="Int"),
+        ucd.mbt_bytes("dec_targets", ucd.pack_u24_le(dec_targets)),
         "",
         "///|",
-        "/// Canonical composition pairs (A, B) -> C, sorted by A then B. Hangul is",
-        "/// resolved algorithmically and is not stored here.",
-        ucd.mbt_ints("comp_a", comp_a, typ="Int"),
+        f"let comp_count : Int32 = {len(pairs)}",
         "",
         "///|",
-        ucd.mbt_ints("comp_b", comp_b, typ="Int"),
+        ucd.mbt_bytes("comp_a", ucd.pack_u24_le(comp_a)),
         "",
         "///|",
-        ucd.mbt_ints("comp_c", comp_c, typ="Int"),
+        ucd.mbt_bytes("comp_b", ucd.pack_u24_le(comp_b)),
+        "",
+        "///|",
+        ucd.mbt_bytes("comp_c", ucd.pack_u24_le(comp_c)),
         "",
     ]
-    ucd.write(SRC / "tables.mbt", lines)
+    ucd.write(SRC / "data.g.mbt", lines)
     print(
-        f"  ccc_runs={len(ccc_runs)} dec={len(dec_keys)} "
+        f"  ccc_trie={ccc_tb}B qc_trie={qc_tb}B dec={len(dec_keys)} "
         f"targets={len(dec_targets)} pairs={len(pairs)}"
     )
 
-    # ---- conformance: per-code-point normalize / combining / decomposition ----
+    # ---- conformance digests ----
     cp_norm = FNV_SEED
     comb = FNV_SEED
     decomp = FNV_SEED
     for cp in range(0x110000):
-        if 0xD800 <= cp <= 0xDFFF:  # lone surrogates can't live in a MoonBit String
+        if 0xD800 <= cp <= 0xDFFF:
             continue
         s = chr(cp)
         for form in ("NFC", "NFD", "NFKC", "NFKD"):
@@ -220,7 +211,6 @@ def main():
         comb = fnv_int(comb, ud.combining(s))
         decomp = fnv_str(decomp, ud.decomposition(s))
 
-    # ---- conformance: the real NormalizationTest source lines ----
     nt_text = ucd.fetch(version, "NormalizationTest.txt")
     sources = []
     bounds = [0]
@@ -249,38 +239,28 @@ def main():
     ) + [
         "",
         "///|",
-        "/// FNV-1a over normalize(NFC/NFD/NFKC/NFKD) for every code point.",
         f"let cp_norm_digest : UInt32 = {cp_norm}",
         "",
         "///|",
-        "/// FNV-1a over normalize(NFC/NFD/NFKC/NFKD) for every source line of",
-        "/// the UCD 17.0.0 NormalizationTest (replayed in the test).",
         f"let nt_norm_digest : UInt32 = {nt_norm}",
         "",
         "///|",
-        "/// Cumulative FNV-1a of the NormalizationTest sources, after each one,",
-        "/// so the test can localise the first line that diverges from the oracle.",
         ucd.mbt_ints("nt_norm_checkpoints", nt_norm_checkpoints, typ="UInt32"),
         "",
         "///|",
-        "/// FNV-1a over unicodedata.combining for every code point.",
         f"let combining_digest : UInt32 = {comb}",
         "",
         "///|",
-        "/// FNV-1a over unicodedata.decomposition for every code point.",
         f"let decomposition_digest : UInt32 = {decomp}",
         "",
         "///|",
-        "/// The NormalizationTest sources concatenated; slice with nt_source_bounds.",
         pool,
         "",
         "///|",
-        "/// How many source lines NormalizationTest.txt holds.",
-        f"let nt_source_count : Int = {len(sources)}",
+        f"let nt_source_count : Int32 = {len(sources)}",
         "",
         "///|",
-        "/// Cumulative code-point length of each NormalizationTest source.",
-        ucd.mbt_ints("nt_source_bounds", bounds, typ="Int"),
+        ucd.mbt_ints("nt_source_bounds", bounds, typ="Int32"),
         "",
     ]
     ucd.write(SRC / "normalize_vectors_test.mbt", vectors)

@@ -1,0 +1,11 @@
+import {
+  "moonbitstack/moonknob",
+  "moonbitstack/moonucd",
+  "moonbitstack/moonucd/normalize",
+  "moonbitstack/moonucd/script",
+  "moonbitstack/moonucd/trie",
+}
+
+import {
+  "moonbitstack/moonucd/security",
+} for "test"

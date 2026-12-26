@@ -1,0 +1,8 @@
+import {
+  "moonbitstack/moonucd/trie",
+}
+
+import {
+  "moonbitstack/moonucd/emoji",
+  "moonbitstack/moonucd/trie",
+} for "test"

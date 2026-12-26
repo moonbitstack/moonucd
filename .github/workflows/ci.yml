@@ -107,8 +107,8 @@ jobs:
       - name: every answer the library gives about a code point
         run: |
           moon update
-          moon build --target native --release src/tools/dump_ucd
-          binary="$(find _build/native/release/build/tools/dump_ucd -maxdepth 1 -type f \( -name dump_ucd -o -name dump_ucd.exe \) | head -1)"
+          moon build --target native --release src/tools/dump
+          binary="$(find _build/native/release/build/tools/dump -maxdepth 1 -type f \( -name dump -o -name dump.exe \) | head -1)"
           echo "dumping with $binary"
           "$binary" > "$RUNNER_TEMP/ucd.tsv"
           wc -l "$RUNNER_TEMP/ucd.tsv"

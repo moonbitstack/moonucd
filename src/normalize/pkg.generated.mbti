@@ -3,6 +3,7 @@ package "moonbitstack/moonucd/normalize"
 
 import {
   "moonbitlang/core/debug",
+  "moonbitlang/core/json",
 }
 
 // Values
@@ -14,12 +15,18 @@ pub fn is_normalized(Form, StringView) -> Bool
 
 pub fn normalize(Form, StringView) -> String
 
+pub fn normalize_iter(Form, Iter[Char]) -> Iter[Char]
+
+pub fn quick_check(Form, StringView) -> QuickCheck
+
+pub fn stream_safe(StringView) -> String
+
 pub fn version() -> String
 
 // Errors
 
 // Types and methods
-#derive(Eq, @debug.Debug)
+#derive(Compare, Eq, Hash, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) enum Form {
   NFC
   NFD
@@ -32,6 +39,20 @@ pub fn Form::output(Self, &Logger) -> Unit
 pub fn Form::to_repr(Self) -> @debug.Repr
 pub fn Form::to_string(Self) -> String
 pub impl Show for Form
+
+type Normalizer
+pub fn Normalizer::finish(Self) -> Array[Char]
+pub fn Normalizer::new(Form) -> Self
+pub fn Normalizer::push(Self, Char) -> Array[Char]
+pub fn Normalizer::reset(Self) -> Unit
+
+#derive(Compare, Eq, Hash, @debug.Debug, @json.FromJson, @json.ToJson)
+pub(all) enum QuickCheck {
+  Yes
+  No
+  Maybe
+}
+pub impl Show for QuickCheck
 
 // Type aliases
 

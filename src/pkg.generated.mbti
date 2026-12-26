@@ -3,12 +3,18 @@ package "moonbitstack/moonucd"
 
 import {
   "moonbitlang/core/debug",
+  "moonbitlang/core/json",
+  "moonbitstack/moonknob",
 }
 
 // Values
 pub fn bidi(Char) -> Bidi
 
+pub fn caseless_eq(StringView, StringView) -> Bool
+
 pub fn category(Char) -> Category
+
+pub let collate_config : CollateConfig
 
 pub fn fold(StringView) -> String
 
@@ -16,11 +22,29 @@ pub fn fold_orbit(Char) -> Array[Char]
 
 pub fn has(Char, Property) -> Bool
 
+pub let linebreak_config : LineBreakConfig
+
 pub fn lower(StringView) -> String
+
+pub fn lower_with(CaseLocale, StringView) -> String
 
 pub fn numeric(Char) -> Numeric?
 
 pub fn numeric_value(Char) -> Double?
+
+#callsite(autofill(loc))
+pub fn resolve_collate_config(config? : CollateConfig, strength? : CollateStrength, alternate? : AlternateHandling, numeric? : Bool, backwards? : Bool, wins? : @moonknob.Wins, clash? : @moonknob.OnClash[CollateConfig], loc~ : SourceLoc) -> CollateConfig
+
+#callsite(autofill(loc))
+pub fn resolve_linebreak_config(config? : LineBreakConfig, style? : LineBreakStyle, break_all? : Bool, keep_all? : Bool, wins? : @moonknob.Wins, clash? : @moonknob.OnClash[LineBreakConfig], loc~ : SourceLoc) -> LineBreakConfig
+
+#callsite(autofill(loc))
+pub fn resolve_security_config(config? : SecurityConfig, level? : RestrictionLevel, allow_unassigned? : Bool, check_trojan? : Bool, wins? : @moonknob.Wins, clash? : @moonknob.OnClash[SecurityConfig], loc~ : SourceLoc) -> SecurityConfig
+
+#callsite(autofill(loc))
+pub fn resolve_width_config(config? : WidthConfig, ambiguous? : Int32, strip_ansi? : Bool, tab_width? : Int32, wins? : @moonknob.Wins, clash? : @moonknob.OnClash[WidthConfig], loc~ : SourceLoc) -> WidthConfig
+
+pub let security_config : SecurityConfig
 
 pub fn simple_fold(Char) -> Char
 
@@ -32,14 +56,27 @@ pub fn simple_upper(Char) -> Char
 
 pub fn title(StringView) -> String
 
+pub fn title_with(CaseLocale, StringView) -> String
+
 pub fn upper(StringView) -> String
 
+pub fn upper_with(CaseLocale, StringView) -> String
+
 pub fn version() -> String
+
+pub let width_config : WidthConfig
 
 // Errors
 
 // Types and methods
-#derive(Eq, @debug.Debug)
+#derive(Compare, Eq, Hash, @debug.Debug, @json.FromJson, @json.ToJson)
+pub(all) enum AlternateHandling {
+  NonIgnorable
+  Shifted
+}
+pub impl Show for AlternateHandling
+
+#derive(Compare, Eq, Hash, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) enum Bidi {
   L
   R
@@ -72,7 +109,16 @@ pub fn Bidi::to_repr(Self) -> @debug.Repr
 pub fn Bidi::to_string(Self) -> String
 pub impl Show for Bidi
 
-#derive(Eq, @debug.Debug)
+#derive(Compare, Eq, Hash, @debug.Debug, @json.FromJson, @json.ToJson)
+pub(all) enum CaseLocale {
+  Default
+  Turkic
+  Lithuanian
+  Dutch
+}
+pub impl Show for CaseLocale
+
+#derive(Compare, Eq, Hash, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) enum Category {
   Lu
   Ll
@@ -114,6 +160,39 @@ pub fn Category::to_string(Self) -> String
 pub impl Show for Category
 
 #derive(Eq, @debug.Debug)
+pub(all) struct CollateConfig {
+  strength : CollateStrength
+  alternate : AlternateHandling
+  numeric : Bool
+  backwards : Bool
+}
+
+#derive(Compare, Eq, Hash, @debug.Debug, @json.FromJson, @json.ToJson)
+pub(all) enum CollateStrength {
+  Primary
+  Secondary
+  Tertiary
+  Quaternary
+  Identical
+}
+pub impl Show for CollateStrength
+
+#derive(Eq, @debug.Debug)
+pub(all) struct LineBreakConfig {
+  style : LineBreakStyle
+  break_all : Bool
+  keep_all : Bool
+}
+
+#derive(Compare, Eq, Hash, @debug.Debug, @json.FromJson, @json.ToJson)
+pub(all) enum LineBreakStyle {
+  Strict
+  Normal
+  Loose
+}
+pub impl Show for LineBreakStyle
+
+#derive(Compare, Eq, Hash, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) enum Numeric {
   Decimal
   Digit
@@ -123,7 +202,7 @@ pub fn Numeric::equal(Self, Self) -> Bool
 pub fn Numeric::not_equal(Self, Self) -> Bool
 pub fn Numeric::to_repr(Self) -> @debug.Repr
 
-#derive(Eq, @debug.Debug)
+#derive(Compare, Eq, Hash, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) enum Property {
   Alphabetic
   Lowercase
@@ -178,8 +257,34 @@ pub(all) enum Property {
 }
 pub fn Property::equal(Self, Self) -> Bool
 pub fn Property::not_equal(Self, Self) -> Bool
+pub fn Property::of(StringView) -> Self?
 pub fn Property::ranges(Self) -> Array[(Int32, Int32)]
 pub fn Property::to_repr(Self) -> @debug.Repr
+
+#derive(Compare, Eq, Hash, @debug.Debug, @json.FromJson, @json.ToJson)
+pub(all) enum RestrictionLevel {
+  AsciiOnly
+  SingleScript
+  HighlyRestrictive
+  ModeratelyRestrictive
+  MinimallyRestrictive
+  Unrestricted
+}
+pub impl Show for RestrictionLevel
+
+#derive(Eq, @debug.Debug)
+pub(all) struct SecurityConfig {
+  level : RestrictionLevel
+  allow_unassigned : Bool
+  check_trojan : Bool
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) struct WidthConfig {
+  ambiguous : Int32
+  strip_ansi : Bool
+  tab_width : Int32
+}
 
 // Type aliases
 

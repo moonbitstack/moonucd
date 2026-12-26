@@ -1,18 +1,9 @@
 #!/usr/bin/env python3
 """The conformance counts, read from the vectors the tests replay.
 
-The official test files are turned into MoonBit vectors by `scripts/tables`;
-each vector records how many cases the file holds, and the test that replays
-it checks that the record still matches the data. This script reads those
-records so the numbers in the README and in a review cannot drift from the
-repository:
-
     python scripts/conformance.py           # print the table
     python scripts/conformance.py --write   # rewrite the README table
     python scripts/conformance.py --check   # fail if the README table is stale
-
-The README block is the one between `<!-- conformance -->` and
-`<!-- /conformance -->`; the table there is the only place the counts appear.
 """
 
 import argparse
@@ -23,14 +14,17 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 
-# suite, the file the Standard ships, the vector that holds the cases, the
-# constant in that vector, and how the README names it
 SUITES = [
     ("grapheme cluster boundaries", "GraphemeBreakTest.txt", "src/segment/segment_vectors_test.mbt", "grapheme_case_count"),
     ("sentence boundaries", "SentenceBreakTest.txt", "src/segment/segment_vectors_test.mbt", "sentence_case_count"),
     ("word boundaries", "WordBreakTest.txt", "src/segment/segment_vectors_test.mbt", "word_case_count"),
     ("line-break opportunities", "LineBreakTest.txt", "src/linebreak/linebreak_vectors_test.mbt", "lb_case_count"),
     ("normalization", "NormalizationTest.txt", "src/normalize/normalize_vectors_test.mbt", "nt_source_count"),
+    ("RGI emoji sequences", "emoji-test.txt", "src/emoji/emoji_vectors_test.mbt", "emoji_case_count"),
+    ("bidi character conformance", "BidiCharacterTest.txt", "src/bidi/bidi_vectors_test.mbt", "bidi_char_source_count"),
+    ("bidi class conformance", "BidiTest.txt", "src/bidi/bidi_vectors_test.mbt", "bidi_test_source_count"),
+    ("UCA non-ignorable collation", "CollationTest_NON_IGNORABLE_SHORT.txt", "src/collate/collate_vectors_test.mbt", "uca_non_ignorable_source_count"),
+    ("UCA shifted collation", "CollationTest_SHIFTED_SHORT.txt", "src/collate/collate_vectors_test.mbt", "uca_shifted_source_count"),
 ]
 
 BEGIN = "<!-- conformance -->"
@@ -75,8 +69,8 @@ def main():
     if not (args.write or args.check):
         width = max(len(row["file"]) for row in measured)
         for row in measured:
-            print(f"{row['suite']:26} {row['file']:<{width}} {row['cases']:>7} cases")
-        print(f"{'total':26} {'':<{width}} {sum(r['cases'] for r in measured):>7} cases")
+            print(f"{row['suite']:28} {row['file']:<{width}} {row['cases']:>7} cases")
+        print(f"{'total':28} {'':<{width}} {sum(r['cases'] for r in measured):>7} cases")
         return 0
 
     readme = ROOT / "README.md"

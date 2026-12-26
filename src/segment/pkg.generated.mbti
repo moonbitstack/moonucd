@@ -3,6 +3,7 @@ package "moonbitstack/moonucd/segment"
 
 import {
   "moonbitlang/core/debug",
+  "moonbitlang/core/json",
 }
 
 // Values
@@ -14,11 +15,19 @@ pub fn grapheme_boundaries(Array[Int32]) -> Array[Bool]
 
 pub fn grapheme_clusters(StringView) -> Array[String]
 
+pub fn graphemes_iter(StringView) -> Iter[StringView]
+
+pub fn prev_grapheme_boundary(StringView, Int32) -> Int32?
+
 pub fn sb_property(Char) -> Sb
+
+pub fn sentence_at(StringView, Int32) -> (Int32, Int32)
 
 pub fn sentence_boundaries(Array[Int32]) -> Array[Bool]
 
 pub fn sentences(StringView) -> Array[String]
+
+pub fn sentences_iter(StringView) -> Iter[StringView]
 
 pub fn version() -> String
 
@@ -30,10 +39,14 @@ pub fn word_boundaries(Array[Int32]) -> Array[Bool]
 
 pub fn words(StringView) -> Array[String]
 
+pub fn words_alnum(StringView) -> Array[StringView]
+
+pub fn words_iter(StringView) -> Iter[StringView]
+
 // Errors
 
 // Types and methods
-#derive(Eq, @debug.Debug)
+#derive(Compare, Eq, Hash, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) enum Gcb {
   Other
   CR
@@ -57,7 +70,12 @@ pub fn Gcb::to_repr(Self) -> @debug.Repr
 pub fn Gcb::to_string(Self) -> String
 pub impl Show for Gcb
 
-#derive(Eq, @debug.Debug)
+type GraphemeStream
+pub fn GraphemeStream::feed(Self, StringView, eof? : Bool) -> Array[Int32]
+pub fn GraphemeStream::new() -> Self
+pub fn GraphemeStream::reset(Self) -> Unit
+
+#derive(Compare, Eq, Hash, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) enum Sb {
   Other
   CR
@@ -82,7 +100,12 @@ pub fn Sb::to_repr(Self) -> @debug.Repr
 pub fn Sb::to_string(Self) -> String
 pub impl Show for Sb
 
-#derive(Eq, @debug.Debug)
+type SentenceStream
+pub fn SentenceStream::feed(Self, StringView, eof? : Bool) -> Array[Int32]
+pub fn SentenceStream::new() -> Self
+pub fn SentenceStream::reset(Self) -> Unit
+
+#derive(Compare, Eq, Hash, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) enum Wb {
   Other
   CR
@@ -110,6 +133,11 @@ pub fn Wb::output(Self, &Logger) -> Unit
 pub fn Wb::to_repr(Self) -> @debug.Repr
 pub fn Wb::to_string(Self) -> String
 pub impl Show for Wb
+
+type WordStream
+pub fn WordStream::feed(Self, StringView, eof? : Bool) -> Array[Int32]
+pub fn WordStream::new() -> Self
+pub fn WordStream::reset(Self) -> Unit
 
 // Type aliases
 

@@ -4,7 +4,15 @@ package "moonbitstack/moonucd/laws"
 // Values
 pub fn law_ascii_is_scalar_bmp(Int32) -> Bool
 
+pub fn law_bidi_depth_bounded(Int32, Bool) -> Bool
+
+pub fn law_quickcheck_yes_fixed_point(Int32, Int32, Int32, Int32) -> Bool
+
 pub fn law_scalar_excludes_surrogate(Int32) -> Bool
+
+pub fn law_segment_spans_partition(Int32, Int32, Int32) -> Bool
+
+pub fn law_trie_shift_in_bounds(Int32) -> Bool
 
 // Errors
 

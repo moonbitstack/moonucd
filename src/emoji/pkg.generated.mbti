@@ -1,0 +1,34 @@
+// Generated file, DON'T EDIT IT
+package "moonbitstack/moonucd/emoji"
+
+import {
+  "moonbitlang/core/debug",
+  "moonbitlang/core/json",
+}
+
+// Values
+pub fn classify_emoji(StringView) -> EmojiKind?
+
+pub fn emoji_prefix(StringView) -> Int32?
+
+pub fn is_rgi_emoji(StringView) -> Bool
+
+pub fn version() -> String
+
+// Errors
+
+// Types and methods
+#derive(Compare, Eq, Hash, @debug.Debug, @json.FromJson, @json.ToJson)
+pub(all) enum EmojiKind {
+  Basic
+  Keycap
+  Flag
+  TagFlag
+  ModifierSeq
+  ZwjSeq
+}
+pub impl Show for EmojiKind
+
+// Type aliases
+
+// Traits

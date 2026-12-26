@@ -3,17 +3,12 @@
 // Test vectors only; not part of the package.
 
 ///|
-/// FNV-1a over normalize(NFC/NFD/NFKC/NFKD) for every code point.
 let cp_norm_digest : UInt32 = 4124838528
 
 ///|
-/// FNV-1a over normalize(NFC/NFD/NFKC/NFKD) for every source line of
-/// the UCD 17.0.0 NormalizationTest (replayed in the test).
 let nt_norm_digest : UInt32 = 4082416681
 
 ///|
-/// Cumulative FNV-1a of the NormalizationTest sources, after each one,
-/// so the test can localise the first line that diverges from the oracle.
 let nt_norm_checkpoints : FixedArray[UInt32] = [
   1643387303, 3502154293, 2130779267, 209316369, 2691342527, 2774240813, 1727814815,
   3303741293, 4220774227, 830542313, 3403916399, 2982384309, 3489244323, 3844762001,
@@ -2877,15 +2872,12 @@ let nt_norm_checkpoints : FixedArray[UInt32] = [
 ]
 
 ///|
-/// FNV-1a over unicodedata.combining for every code point.
 let combining_digest : UInt32 = 991352238
 
 ///|
-/// FNV-1a over unicodedata.decomposition for every code point.
 let decomposition_digest : UInt32 = 659946731
 
 ///|
-/// The NormalizationTest sources concatenated; slice with nt_source_bounds.
 
 ///|
 let nt_sources_concat_part0 : String = "\u{1E0A}\u{1E0C}\u{1E0A}\u{0323}\u{1E0C}\u{0307}D\u{0307}\u{0323}D\u{0323}\u{0307}\u{1E0A}\u{031B}\u{1E0C}\u{031B}\u{1E0A}\u{031B}\u{0323}\u{1E0C}\u{031B}\u{0307}D\u{031B}\u{0307}\u{0323}D\u{031B}\u{0323}\u{0307}\u{00C8}\u{0112}E\u{0300}E\u{0304}\u{1E14}\u{0112}\u{0300}\u{1E14}\u{0304}E\u{0304}\u{0300}E\u{0300}\u{0304}\u{05B8}\u{05B9}\u{05B1}\u{0591}\u{05C3}\u{05B0}\u{05AC}\u{059F}\u{0592}\u{05B7}\u{05BC}\u{05A5}\u{05B0}" +
@@ -3415,11 +3407,9 @@ let nt_sources_concat : String = nt_sources_concat_part0 +
   nt_sources_concat_part1
 
 ///|
-/// How many source lines NormalizationTest.txt holds.
 let nt_source_count : Int32 = 20034
 
 ///|
-/// Cumulative code-point length of each NormalizationTest source.
 let nt_source_bounds : FixedArray[Int32] = [
   0, 1, 2, 4, 6, 9, 12, 14, 16, 19, 22, 26, 30, 31, 32, 34, 36, 37, 39, 41, 44, 47,
   55, 63, 66, 70, 72, 74, 76, 78, 80, 82, 84, 86, 88, 90, 92, 94, 96, 98, 100, 102,

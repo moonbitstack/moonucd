@@ -1,0 +1,12 @@
+import {
+  "moonbitstack/moonknob",
+  "moonbitstack/moonucd",
+  "moonbitstack/moonucd/normalize",
+  "moonbitstack/moonucd/segment",
+  "moonbitstack/moonucd/trie",
+}
+
+import {
+  "moonbitstack/moonucd/collate",
+  "moonbitstack/moonucd/trie",
+} for "test"

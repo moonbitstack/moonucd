@@ -1,0 +1,46 @@
+// Generated file, DON'T EDIT IT
+package "moonbitstack/moonucd/bidi"
+
+import {
+  "moonbitlang/core/debug",
+  "moonbitlang/core/json",
+  "moonbitstack/moonucd",
+}
+
+// Values
+pub fn analyze_classes(Array[@moonucd.Bidi], dir? : ParagraphDirection) -> (Int32, Array[Int32], Array[Int32])
+
+pub fn bmg(Char) -> Char?
+
+pub fn version() -> String
+
+// Errors
+
+// Types and methods
+type BidiInfo
+pub fn BidiInfo::analyze(StringView, dir? : ParagraphDirection) -> Self
+pub fn BidiInfo::levels(Self) -> Array[Int32]
+pub fn BidiInfo::paragraph_level(Self) -> Int32
+pub fn BidiInfo::reorder_line(Self, start? : Int32, end? : Int32) -> (String, Array[VisualRun])
+pub fn BidiInfo::visual_indices(Self) -> (Array[Int32], Array[Int32])
+
+#derive(Compare, Eq, Hash, @debug.Debug, @json.FromJson, @json.ToJson)
+pub(all) enum ParagraphDirection {
+  AutoLtr
+  AutoRtl
+  Ltr
+  Rtl
+}
+pub impl Show for ParagraphDirection
+
+#derive(Eq, @debug.Debug)
+pub(all) struct VisualRun {
+  start : Int32
+  end : Int32
+  level : Int32
+  is_rtl : Bool
+}
+
+// Type aliases
+
+// Traits

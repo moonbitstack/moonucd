@@ -1,3 +1,10 @@
 import {
+  "moonbitstack/moonknob",
+  "moonbitstack/moonucd/trie",
+}
+
+import {
+  "moonbitlang/core/json",
+  "moonbitstack/moonknob",
   "moonbitstack/moonucd",
 } for "test"

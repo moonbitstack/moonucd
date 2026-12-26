@@ -1,3 +1,13 @@
 import {
+  "moonbitstack/moonknob",
+  "moonbitstack/moonucd",
+  "moonbitstack/moonucd/emoji",
+  "moonbitstack/moonucd/segment",
+  "moonbitstack/moonucd/trie",
+}
+
+import {
+  "moonbitstack/moonknob",
+  "moonbitstack/moonucd",
   "moonbitstack/moonucd/width",
 } for "test"

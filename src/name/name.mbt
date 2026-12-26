@@ -15,10 +15,10 @@ pub fn name(ch : Char) -> String? {
     return Some(hangul(cp))
   }
   if find_rule(cp) is Some(r) {
-    return Some(prefixes[rule_prefix[r]] + hex(cp))
+    return Some(prefixes[rule_prefix[r].to_int()] + hex(cp))
   }
-  match find_cp(cp) {
-    Some(i) => Some(explicit(i))
+  match @trie.find_delta_cp(cp_heads, cp_offs, cp_deltas, 16, name_count, cp) {
+    Some(i) => Some(name_lex.get(i))
     None => None
   }
 }
@@ -54,13 +54,6 @@ fn hangul(cp : Int32) -> String {
 }
 
 ///|
-fn explicit(i : Int32) -> String {
-  name_pool
-  .exact_view(start=name_offsets[i], end=name_offsets[i + 1])
-  .to_owned()
-}
-
-///|
 fn hex(cp : Int32) -> String {
   cp.to_string(radix=16).to_upper().pad_start(4, '0')
 }
@@ -72,18 +65,19 @@ fn derived(key : String) -> Int32? {
   if key.has_prefix("HANGULSYLLABLE") {
     return syllable(key.exact_view(start=14))
   }
-  for r in 0..<rule_starts.length() {
-    let prefix = prefixes[rule_prefix[r]]
+  for r in 0..<rule_count {
+    let rp = rule_prefix[r].to_int()
+    let prefix = prefixes[rp]
     let head = lm2(prefix.exact_view(end=prefix.length() - 1))
     if !key.has_prefix(head) {
       continue
     }
     let tail = key.exact_view(start=head.length())
     guard parse_hex(tail) is Some(cp) && hex(cp)[:] == tail else { continue }
-    for i in 0..<rule_starts.length() {
-      if rule_prefix[i] == rule_prefix[r] &&
-        rule_starts[i] <= cp &&
-        cp <= rule_ends[i] {
+    for i in 0..<rule_count {
+      if rule_prefix[i].to_int() == rp &&
+        @trie.u24_le(rule_starts, i * 3) <= cp &&
+        cp <= @trie.u24_le(rule_ends, i * 3) {
         return Some(cp)
       }
     }
@@ -123,49 +117,20 @@ fn longest(s : StringView, table : FixedArray[String]) -> Int32? {
 
 ///|
 fn find_rule(cp : Int32) -> Int32? {
-  let mut a = 0
-  let mut b = rule_starts.length()
-  while a < b {
-    let mid = (a + b) / 2
-    if rule_ends[mid] < cp {
-      a = mid + 1
-    } else if rule_starts[mid] > cp {
-      b = mid
-    } else {
-      return Some(mid)
-    }
-  }
-  None
-}
-
-///|
-fn find_cp(cp : Int32) -> Int32? {
-  let mut a = 0
-  let mut b = name_cps.length()
-  while a < b {
-    let mid = (a + b) / 2
-    if name_cps[mid] < cp {
-      a = mid + 1
-    } else if name_cps[mid] > cp {
-      b = mid
-    } else {
-      return Some(mid)
-    }
-  }
-  None
+  @trie.find_u24_range(rule_starts, rule_ends, rule_count, cp)
 }
 
 ///|
 /// Binary search the LM2 keys of every name and alias, in the order
 /// `lookup_order` lists them.
 fn find_key(key : String) -> Char? {
-  let mut a = 0
-  let mut b = lookup_order.length()
+  let mut a : Int32 = 0
+  let mut b = lookup_count
   while a < b {
     let mid = (a + b) / 2
-    let e = lookup_order[mid]
+    let e = @trie.u16_le(lookup_order, mid * 2) - lookup_bias
     let c = key_cmp(
-      lm2(if e >= 0 { explicit(e) } else { alias_names[-1 - e] }),
+      lm2(if e >= 0 { name_lex.get(e) } else { alias_lex.get(-1 - e) }),
       key,
     )
     if c < 0 {
@@ -173,7 +138,11 @@ fn find_key(key : String) -> Char? {
     } else if c > 0 {
       b = mid
     } else {
-      let cp = if e >= 0 { name_cps[e] } else { alias_cps[-1 - e] }
+      let cp = if e >= 0 {
+        @trie.get_delta_cp(cp_heads, cp_offs, cp_deltas, 16, e)
+      } else {
+        @trie.u24_le(alias_cps, (-1 - e) * 3)
+      }
       return Some(cp.unsafe_to_char())
     }
   }

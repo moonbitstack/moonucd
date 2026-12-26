@@ -39,24 +39,59 @@
     <ol>
 <li><a href="#moonucd-top">moonucd</a><ol class="sub">
 <li><a href="#moonucd-bidi">bidi</a></li>
+<li><a href="#moonucd-caseless_eq">caseless_eq</a></li>
 <li><a href="#moonucd-category">category</a></li>
+<li><a href="#moonucd-collate_config">collate_config</a></li>
 <li><a href="#moonucd-fold">fold</a></li>
 <li><a href="#moonucd-fold_orbit">fold_orbit</a></li>
 <li><a href="#moonucd-has">has</a></li>
+<li><a href="#moonucd-linebreak_config">linebreak_config</a></li>
 <li><a href="#moonucd-lower">lower</a></li>
+<li><a href="#moonucd-lower_with">lower_with</a></li>
 <li><a href="#moonucd-numeric">numeric</a></li>
 <li><a href="#moonucd-numeric_value">numeric_value</a></li>
+<li><a href="#moonucd-resolve_collate_config">resolve_collate_config</a></li>
+<li><a href="#moonucd-resolve_linebreak_config">resolve_linebreak_config</a></li>
+<li><a href="#moonucd-resolve_security_config">resolve_security_config</a></li>
+<li><a href="#moonucd-resolve_width_config">resolve_width_config</a></li>
+<li><a href="#moonucd-security_config">security_config</a></li>
 <li><a href="#moonucd-simple_fold">simple_fold</a></li>
 <li><a href="#moonucd-simple_lower">simple_lower</a></li>
 <li><a href="#moonucd-simple_title">simple_title</a></li>
 <li><a href="#moonucd-simple_upper">simple_upper</a></li>
 <li><a href="#moonucd-title">title</a></li>
+<li><a href="#moonucd-title_with">title_with</a></li>
 <li><a href="#moonucd-upper">upper</a></li>
+<li><a href="#moonucd-upper_with">upper_with</a></li>
 <li><a href="#moonucd-version">version</a></li>
+<li><a href="#moonucd-width_config">width_config</a></li>
+<li><a href="#moonucd-alternatehandling">AlternateHandling</a></li>
 <li><a href="#moonucd-bidi">Bidi</a></li>
+<li><a href="#moonucd-caselocale">CaseLocale</a></li>
 <li><a href="#moonucd-category">Category</a></li>
+<li><a href="#moonucd-collateconfig">CollateConfig</a></li>
+<li><a href="#moonucd-collatestrength">CollateStrength</a></li>
+<li><a href="#moonucd-linebreakconfig">LineBreakConfig</a></li>
+<li><a href="#moonucd-linebreakstyle">LineBreakStyle</a></li>
 <li><a href="#moonucd-numeric">Numeric</a></li>
 <li><a href="#moonucd-property">Property</a></li>
+<li><a href="#moonucd-restrictionlevel">RestrictionLevel</a></li>
+<li><a href="#moonucd-securityconfig">SecurityConfig</a></li>
+<li><a href="#moonucd-widthconfig">WidthConfig</a></li>
+</ol></li>
+<li><a href="#trie-top">trie</a><ol class="sub">
+<li><a href="#trie-concat_bytes">concat_bytes</a></li>
+<li><a href="#trie-decode_ranges">decode_ranges</a></li>
+<li><a href="#trie-find_delta_cp">find_delta_cp</a></li>
+<li><a href="#trie-find_u24">find_u24</a></li>
+<li><a href="#trie-find_u24_range">find_u24_range</a></li>
+<li><a href="#trie-get_delta_cp">get_delta_cp</a></li>
+<li><a href="#trie-read_varint">read_varint</a></li>
+<li><a href="#trie-u16_le">u16_le</a></li>
+<li><a href="#trie-u24_le">u24_le</a></li>
+<li><a href="#trie-u32_le">u32_le</a></li>
+<li><a href="#trie-codepointtrie">CodePointTrie</a></li>
+<li><a href="#trie-prefixlexicon">PrefixLexicon</a></li>
 </ol></li>
 <li><a href="#age-top">age</a><ol class="sub">
 <li><a href="#age-age">age</a></li>
@@ -83,12 +118,25 @@
 <li><a href="#normalize-decomposition">decomposition</a></li>
 <li><a href="#normalize-is_normalized">is_normalized</a></li>
 <li><a href="#normalize-normalize">normalize</a></li>
+<li><a href="#normalize-normalize_iter">normalize_iter</a></li>
+<li><a href="#normalize-quick_check">quick_check</a></li>
+<li><a href="#normalize-stream_safe">stream_safe</a></li>
 <li><a href="#normalize-version">version</a></li>
 <li><a href="#normalize-form">Form</a></li>
+<li><a href="#normalize-normalizer">Normalizer</a></li>
+<li><a href="#normalize-quickcheck">QuickCheck</a></li>
+</ol></li>
+<li><a href="#emoji-top">emoji</a><ol class="sub">
+<li><a href="#emoji-classify_emoji">classify_emoji</a></li>
+<li><a href="#emoji-emoji_prefix">emoji_prefix</a></li>
+<li><a href="#emoji-is_rgi_emoji">is_rgi_emoji</a></li>
+<li><a href="#emoji-version">version</a></li>
+<li><a href="#emoji-emojikind">EmojiKind</a></li>
 </ol></li>
 <li><a href="#width-top">width</a><ol class="sub">
 <li><a href="#width-east_asian_width">east_asian_width</a></li>
 <li><a href="#width-text_width">text_width</a></li>
+<li><a href="#width-text_width_with">text_width_with</a></li>
 <li><a href="#width-version">version</a></li>
 <li><a href="#width-width">width</a></li>
 <li><a href="#width-eaw">Eaw</a></li>
@@ -98,25 +146,82 @@
 <li><a href="#segment-grapheme_at">grapheme_at</a></li>
 <li><a href="#segment-grapheme_boundaries">grapheme_boundaries</a></li>
 <li><a href="#segment-grapheme_clusters">grapheme_clusters</a></li>
+<li><a href="#segment-graphemes_iter">graphemes_iter</a></li>
+<li><a href="#segment-prev_grapheme_boundary">prev_grapheme_boundary</a></li>
 <li><a href="#segment-sb_property">sb_property</a></li>
+<li><a href="#segment-sentence_at">sentence_at</a></li>
 <li><a href="#segment-sentence_boundaries">sentence_boundaries</a></li>
 <li><a href="#segment-sentences">sentences</a></li>
+<li><a href="#segment-sentences_iter">sentences_iter</a></li>
 <li><a href="#segment-version">version</a></li>
 <li><a href="#segment-wb_property">wb_property</a></li>
 <li><a href="#segment-word_at">word_at</a></li>
 <li><a href="#segment-word_boundaries">word_boundaries</a></li>
 <li><a href="#segment-words">words</a></li>
+<li><a href="#segment-words_alnum">words_alnum</a></li>
+<li><a href="#segment-words_iter">words_iter</a></li>
 <li><a href="#segment-gcb">Gcb</a></li>
+<li><a href="#segment-graphemestream">GraphemeStream</a></li>
 <li><a href="#segment-sb">Sb</a></li>
+<li><a href="#segment-sentencestream">SentenceStream</a></li>
 <li><a href="#segment-wb">Wb</a></li>
+<li><a href="#segment-wordstream">WordStream</a></li>
 </ol></li>
 <li><a href="#linebreak-top">linebreak</a><ol class="sub">
 <li><a href="#linebreak-breaks">breaks</a></li>
+<li><a href="#linebreak-breaks_iter">breaks_iter</a></li>
+<li><a href="#linebreak-breaks_with">breaks_with</a></li>
 <li><a href="#linebreak-lb_property">lb_property</a></li>
 <li><a href="#linebreak-linebreak_boundaries">linebreak_boundaries</a></li>
 <li><a href="#linebreak-linebreaks">linebreaks</a></li>
 <li><a href="#linebreak-version">version</a></li>
 <li><a href="#linebreak-lb">Lb</a></li>
+<li><a href="#linebreak-linebreakstream">LineBreakStream</a></li>
+<li><a href="#linebreak-linebreakstyle">LineBreakStyle</a></li>
+<li><a href="#linebreak-tailoring">Tailoring</a></li>
+</ol></li>
+<li><a href="#bidi-top">bidi</a><ol class="sub">
+<li><a href="#bidi-analyze_classes">analyze_classes</a></li>
+<li><a href="#bidi-bmg">bmg</a></li>
+<li><a href="#bidi-version">version</a></li>
+<li><a href="#bidi-bidiinfo">BidiInfo</a></li>
+<li><a href="#bidi-paragraphdirection">ParagraphDirection</a></li>
+<li><a href="#bidi-visualrun">VisualRun</a></li>
+</ol></li>
+<li><a href="#ident-top">ident</a><ol class="sub">
+<li><a href="#ident-is_id_continue">is_id_continue</a></li>
+<li><a href="#ident-is_id_start">is_id_start</a></li>
+<li><a href="#ident-is_pattern_syntax">is_pattern_syntax</a></li>
+<li><a href="#ident-is_pattern_whitespace">is_pattern_whitespace</a></li>
+<li><a href="#ident-is_valid_ident">is_valid_ident</a></li>
+<li><a href="#ident-is_xid_continue">is_xid_continue</a></li>
+<li><a href="#ident-is_xid_start">is_xid_start</a></li>
+<li><a href="#ident-version">version</a></li>
+<li><a href="#ident-identprofile">IdentProfile</a></li>
+</ol></li>
+<li><a href="#security-top">security</a><ol class="sub">
+<li><a href="#security-are_confusable">are_confusable</a></li>
+<li><a href="#security-check_mixed_script">check_mixed_script</a></li>
+<li><a href="#security-check_restriction">check_restriction</a></li>
+<li><a href="#security-check_security">check_security</a></li>
+<li><a href="#security-detect_bidi_trojan">detect_bidi_trojan</a></li>
+<li><a href="#security-identifier_status">identifier_status</a></li>
+<li><a href="#security-identifier_type">identifier_type</a></li>
+<li><a href="#security-skeleton">skeleton</a></li>
+<li><a href="#security-version">version</a></li>
+<li><a href="#security-identifierstatus">IdentifierStatus</a></li>
+<li><a href="#security-identifiertype">IdentifierType</a></li>
+<li><a href="#security-restrictionlevel">RestrictionLevel</a></li>
+</ol></li>
+<li><a href="#collate-top">collate</a><ol class="sub">
+<li><a href="#collate-compare_uca">compare_uca</a></li>
+<li><a href="#collate-sort_key">sort_key</a></li>
+<li><a href="#collate-uca_find">uca_find</a></li>
+<li><a href="#collate-version">version</a></li>
+<li><a href="#collate-collationelement">CollationElement</a></li>
+<li><a href="#collate-alternatehandling">AlternateHandling</a></li>
+<li><a href="#collate-collatestrength">CollateStrength</a></li>
+<li><a href="#collate-tailoring">Tailoring</a></li>
 </ol></li>
     </ol>
   </aside>
@@ -129,128 +234,270 @@
 <h3><span class="kind">fn</span>bidi</h3>
 <pre class="sig">pub fn bidi(Char) -&gt; Bidi</pre><p>The bidirectional class of <code>ch</code>, with the defaults the UCD assigns to
 unassigned code points.</p></div>
+<div class="entry" id="moonucd-caseless_eq">
+<h3><span class="kind">fn</span>caseless_eq</h3>
+<pre class="sig">pub fn caseless_eq(StringView, StringView) -&gt; Bool</pre><p>Zero-allocation caseless equality using full Unicode case folding
+(<code>caseless_eq(a, b) == (fold(a) == fold(b))</code>).</p></div>
 <div class="entry" id="moonucd-category">
 <h3><span class="kind">fn</span>category</h3>
 <pre class="sig">pub fn category(Char) -&gt; Category</pre><p>The category of <code>ch</code>; unassigned code points are <code>Cn</code>.</p></div>
+<div class="entry" id="moonucd-collate_config">
+<h3><span class="kind">let</span>collate_config</h3>
+<pre class="sig">pub let collate_config : CollateConfig</pre><p>Library preset for <code>CollateConfig</code>: tertiary strength, non-ignorable
+variable weights, lexical digits, forward secondary weights.</p></div>
 <div class="entry" id="moonucd-fold">
 <h3><span class="kind">fn</span>fold</h3>
 <pre class="sig">pub fn fold(StringView) -&gt; String</pre><p><code>text</code> case-folded with the full foldings, for caseless comparison.</p></div>
 <div class="entry" id="moonucd-fold_orbit">
 <h3><span class="kind">fn</span>fold_orbit</h3>
 <pre class="sig">pub fn fold_orbit(Char) -&gt; Array[Char]</pre><p>Every character that folds to or from <code>ch</code>, itself included, ascending:
-the class a caseless match of one character has to cover.</p><pre class="code">test {
-assert_eq(@moonucd.fold_orbit('K'), ['K', 'k', '\u{212A}'])
-assert_eq(@moonucd.fold_orbit('ς'), ['Σ', 'ς', 'σ'])
-assert_eq(@moonucd.fold_orbit('中'), ['中'])
-}</pre></div>
+the class a caseless match of one character has to cover.</p></div>
 <div class="entry" id="moonucd-has">
 <h3><span class="kind">fn</span>has</h3>
 <pre class="sig">pub fn has(Char, Property) -&gt; Bool</pre><p>Whether <code>ch</code> has <code>property</code>.</p></div>
+<div class="entry" id="moonucd-linebreak_config">
+<h3><span class="kind">let</span>linebreak_config</h3>
+<pre class="sig">pub let linebreak_config : LineBreakConfig</pre><p>Library preset for <code>LineBreakConfig</code>: standard UAX #14 <code>Normal</code> style.</p></div>
 <div class="entry" id="moonucd-lower">
 <h3><span class="kind">fn</span>lower</h3>
 <pre class="sig">pub fn lower(StringView) -&gt; String</pre><p><code>text</code> in lowercase, with the full mappings; a capital sigma at the end
 of a word becomes <code>ς</code>.</p></div>
+<div class="entry" id="moonucd-lower_with">
+<h3><span class="kind">fn</span>lower_with</h3>
+<pre class="sig">pub fn lower_with(CaseLocale, StringView) -&gt; String</pre><p>Locale-sensitive lowercase mapping (Final_Sigma, Turkic <code>I/İ/U+0307</code>,
+Lithuanian <code>More_Above</code> and accented I).</p></div>
 <div class="entry" id="moonucd-numeric">
 <h3><span class="kind">fn</span>numeric</h3>
 <pre class="sig">pub fn numeric(Char) -&gt; Numeric?</pre><p>The numeric type of <code>ch</code>; <code>None</code> for characters without a numeric value.</p></div>
 <div class="entry" id="moonucd-numeric_value">
 <h3><span class="kind">fn</span>numeric_value</h3>
 <pre class="sig">pub fn numeric_value(Char) -&gt; Double?</pre><p>The numeric value of <code>ch</code>: <code>7</code> for <code>'7'</code>, <code>0.5</code> for <code>'½'</code>, <code>100</code> for
-<code>'佰'</code>; <code>None</code> for characters that count nothing.</p><pre class="code">test {
-assert_eq(@moonucd.numeric_value('7'), Some(7.0))
-assert_eq(@moonucd.numeric_value('٣'), Some(3.0))
-assert_eq(@moonucd.numeric_value('½'), Some(0.5))
-assert_eq(@moonucd.numeric_value('五'), Some(5.0))
-assert_eq(@moonucd.numeric_value('中'), None)
-}</pre></div>
+<code>'佰'</code>; <code>None</code> for characters that count nothing.</p></div>
+<div class="entry" id="moonucd-resolve_collate_config">
+<h3><span class="kind">fn</span>resolve_collate_config</h3>
+<pre class="sig">pub fn resolve_collate_config(config? : CollateConfig, strength? : CollateStrength, alternate? : AlternateHandling, numeric? : Bool, backwards? : Bool, wins? : @moonknob.Wins, clash? : @moonknob.OnClash[CollateConfig], loc~ : SourceLoc) -&gt; CollateConfig</pre><p>Resolve a <code>CollateConfig</code> through <code>@moonknob.Merge</code> (<code>Preset &lt; Config &lt; Flat</code>).</p></div>
+<div class="entry" id="moonucd-resolve_linebreak_config">
+<h3><span class="kind">fn</span>resolve_linebreak_config</h3>
+<pre class="sig">pub fn resolve_linebreak_config(config? : LineBreakConfig, style? : LineBreakStyle, break_all? : Bool, keep_all? : Bool, wins? : @moonknob.Wins, clash? : @moonknob.OnClash[LineBreakConfig], loc~ : SourceLoc) -&gt; LineBreakConfig</pre><p>Resolve a <code>LineBreakConfig</code> through <code>@moonknob.Merge</code> (<code>Preset &lt; Config &lt; Flat</code>).</p></div>
+<div class="entry" id="moonucd-resolve_security_config">
+<h3><span class="kind">fn</span>resolve_security_config</h3>
+<pre class="sig">pub fn resolve_security_config(config? : SecurityConfig, level? : RestrictionLevel, allow_unassigned? : Bool, check_trojan? : Bool, wins? : @moonknob.Wins, clash? : @moonknob.OnClash[SecurityConfig], loc~ : SourceLoc) -&gt; SecurityConfig</pre><p>Resolve a <code>SecurityConfig</code> through <code>@moonknob.Merge</code> (<code>Preset &lt; Config &lt; Flat</code>).</p></div>
+<div class="entry" id="moonucd-resolve_width_config">
+<h3><span class="kind">fn</span>resolve_width_config</h3>
+<pre class="sig">pub fn resolve_width_config(config? : WidthConfig, ambiguous? : Int32, strip_ansi? : Bool, tab_width? : Int32, wins? : @moonknob.Wins, clash? : @moonknob.OnClash[WidthConfig], loc~ : SourceLoc) -&gt; WidthConfig</pre><p>Resolve a <code>WidthConfig</code> through <code>@moonknob.Merge</code> (<code>Preset &lt; Config &lt; Flat</code>).</p></div>
+<div class="entry" id="moonucd-security_config">
+<h3><span class="kind">let</span>security_config</h3>
+<pre class="sig">pub let security_config : SecurityConfig</pre><p>Library preset for <code>SecurityConfig</code>: <code>ModeratelyRestrictive</code>, unassigned
+disallowed, Trojan Source BiDi check enabled.</p></div>
 <div class="entry" id="moonucd-simple_fold">
 <h3><span class="kind">fn</span>simple_fold</h3>
 <pre class="sig">pub fn simple_fold(Char) -&gt; Char</pre><p>The simple case folding of <code>ch</code>: the one character it turns into when case
 stops counting, from the C and S classes of CaseFolding.txt. A code point
 that only has a longer fold, <code>ß</code> to <code>ss</code>, folds to itself, since one
-character cannot become two.</p><pre class="code">test {
-assert_eq(@moonucd.simple_fold('A'), 'a')
-assert_eq(@moonucd.simple_fold('ς'), 'σ')
-assert_eq(@moonucd.simple_fold('ß'), 'ß')
-assert_eq(@moonucd.simple_fold('1'), '1')
-}</pre></div>
+character cannot become two.</p></div>
 <div class="entry" id="moonucd-simple_lower">
 <h3><span class="kind">fn</span>simple_lower</h3>
 <pre class="sig">pub fn simple_lower(Char) -&gt; Char</pre><p>The simple lowercase mapping of <code>ch</code>: one character in, one character out.
-<code>İ</code> becomes <code>i</code> here, where <code>lower</code> writes <code>i</code> and a combining dot.</p><pre class="code">test {
-assert_eq(@moonucd.simple_lower('A'), 'a')
-assert_eq(@moonucd.simple_lower('İ'), 'i')
-assert_eq(@moonucd.simple_lower('Σ'), 'σ')
-}</pre></div>
+<code>İ</code> becomes <code>i</code> here, where <code>lower</code> writes <code>i</code> and a combining dot.</p></div>
 <div class="entry" id="moonucd-simple_title">
 <h3><span class="kind">fn</span>simple_title</h3>
 <pre class="sig">pub fn simple_title(Char) -&gt; Char</pre><p>The simple titlecase mapping of <code>ch</code>: one character in, one character out.
 A character with no titlecase mapping of its own takes its uppercase one,
-which is why <code>ǆ</code> becomes <code>ǅ</code> or <code>Ǆ</code> depending on which call is used.</p><pre class="code">test {
-assert_eq(@moonucd.simple_title('ǆ'), 'ǅ')
-assert_eq(@moonucd.simple_title('a'), 'A')
-assert_eq(@moonucd.simple_title('中'), '中')
-}</pre></div>
+which is why <code>ǆ</code> becomes <code>ǅ</code> or <code>Ǆ</code> depending on which call is used.</p></div>
 <div class="entry" id="moonucd-simple_upper">
 <h3><span class="kind">fn</span>simple_upper</h3>
 <pre class="sig">pub fn simple_upper(Char) -&gt; Char</pre><p>The simple uppercase mapping of <code>ch</code>: one character in, one character out,
 as UnicodeData lists it. <code>ß</code> stays <code>ß</code>, where <code>upper</code> writes <code>SS</code>; a caller
-that maps a character in place, a matcher or a keyboard, wants this one.</p><pre class="code">test {
-assert_eq(@moonucd.simple_upper('a'), 'A')
-assert_eq(@moonucd.simple_upper('ß'), 'ß')
-assert_eq(@moonucd.simple_upper('ǅ'), 'Ǆ')
-assert_eq(@moonucd.simple_upper('中'), '中')
-}</pre></div>
+that maps a character in place, a matcher or a keyboard, wants this one.</p></div>
 <div class="entry" id="moonucd-title">
 <h3><span class="kind">fn</span>title</h3>
 <pre class="sig">pub fn title(StringView) -&gt; String</pre><p>Every character of <code>text</code> mapped to its titlecase form. Words are not
 found here: callers decide which characters start one.</p></div>
+<div class="entry" id="moonucd-title_with">
+<h3><span class="kind">fn</span>title_with</h3>
+<pre class="sig">pub fn title_with(CaseLocale, StringView) -&gt; String</pre><p>Locale-sensitive word-initial titlecasing (handles Turkic <code>i -&gt; İ</code>,
+Lithuanian soft-dotted dot removal, and Dutch word-initial <code>ij -&gt; IJ</code>).</p></div>
 <div class="entry" id="moonucd-upper">
 <h3><span class="kind">fn</span>upper</h3>
 <pre class="sig">pub fn upper(StringView) -&gt; String</pre><p><code>text</code> in uppercase, with the full mappings: <code>ß</code> becomes <code>SS</code>.</p></div>
+<div class="entry" id="moonucd-upper_with">
+<h3><span class="kind">fn</span>upper_with</h3>
+<pre class="sig">pub fn upper_with(CaseLocale, StringView) -&gt; String</pre><p>Locale-sensitive uppercase mapping (Turkic <code>i -&gt; İ</code>, Lithuanian
+<code>After_Soft_Dotted</code> dot removal).</p></div>
 <div class="entry" id="moonucd-version">
 <h3><span class="kind">fn</span>version</h3>
 <pre class="sig">pub fn version() -&gt; String</pre><p>The version of the Unicode Character Database the tables come from.</p></div>
+<div class="entry" id="moonucd-width_config">
+<h3><span class="kind">let</span>width_config</h3>
+<pre class="sig">pub let width_config : WidthConfig</pre><p>Library preset for <code>WidthConfig</code>: East Asian Ambiguous width 1, ANSI intact,
+8-cell tab stops.</p></div>
+<div class="entry" id="moonucd-alternatehandling">
+<h3><span class="kind">enum</span>AlternateHandling</h3>
+<p>UTS #10 variable-weight element handling.</p>
+<pre class="sig">pub(all) enum AlternateHandling {</pre>
+<ul class="variants"><li>NonIgnorable</li><li>Shifted</li></ul>
+<p>The type implements <code>Show</code>, and derives <code>Compare</code>, <code>Eq</code>, <code>Hash</code>, <code>Debug</code>, <code>FromJson</code>, <code>ToJson</code>.</p>
+</div>
 <div class="entry" id="moonucd-bidi">
 <h3><span class="kind">enum</span>Bidi</h3>
 <p>Bidi_Class.</p>
 <pre class="sig">pub(all) enum Bidi {</pre>
 <ul class="variants"><li>L</li><li>R</li><li>AL</li><li>EN</li><li>ES</li><li>ET</li><li>AN</li><li>CS</li><li>NSM</li><li>BN</li><li>B</li><li>S</li><li>WS</li><li>ON</li><li>LRE</li><li>LRO</li><li>RLE</li><li>RLO</li><li>PDF</li><li>LRI</li><li>RLI</li><li>FSI</li><li>PDI</li></ul>
-<p>The type implements <code>Show</code>, and derives <code>Eq</code>, <code>Debug</code>.</p>
+<p>The type implements <code>Show</code>, and derives <code>Compare</code>, <code>Eq</code>, <code>Hash</code>, <code>Debug</code>, <code>FromJson</code>, <code>ToJson</code>.</p>
+</div>
+<div class="entry" id="moonucd-caselocale">
+<h3><span class="kind">enum</span>CaseLocale</h3>
+<p>Locale tailoring for Unicode SpecialCasing rules.</p>
+<pre class="sig">pub(all) enum CaseLocale {</pre>
+<ul class="variants"><li>Default</li><li>Turkic</li><li>Lithuanian</li><li>Dutch</li></ul>
+<p>The type implements <code>Show</code>, and derives <code>Compare</code>, <code>Eq</code>, <code>Hash</code>, <code>Debug</code>, <code>FromJson</code>, <code>ToJson</code>.</p>
 </div>
 <div class="entry" id="moonucd-category">
 <h3><span class="kind">enum</span>Category</h3>
 <p>General_Category.</p>
 <pre class="sig">pub(all) enum Category {</pre>
 <ul class="variants"><li>Lu</li><li>Ll</li><li>Lt</li><li>Lm</li><li>Lo</li><li>Mn</li><li>Mc</li><li>Me</li><li>Nd</li><li>Nl</li><li>No</li><li>Pc</li><li>Pd</li><li>Ps</li><li>Pe</li><li>Pi</li><li>Pf</li><li>Po</li><li>Sm</li><li>Sc</li><li>Sk</li><li>So</li><li>Zs</li><li>Zl</li><li>Zp</li><li>Cc</li><li>Cf</li><li>Cs</li><li>Co</li><li>Cn</li></ul>
-<p>The type implements <code>Show</code>, and derives <code>Eq</code>, <code>Debug</code>.</p>
+<p>The type implements <code>Show</code>, and derives <code>Compare</code>, <code>Eq</code>, <code>Hash</code>, <code>Debug</code>, <code>FromJson</code>, <code>ToJson</code>.</p>
 <div class="member" id="moonucd-category-ranges"><pre class="sig">pub fn Category::ranges(Self) -&gt; Array[(Int32, Int32)]</pre><p>The ranges the category covers: closed intervals, ascending by their
 start, neighbours joined, so that a matcher can hold a set of characters
-as a list instead of a predicate.</p><pre class="code">test {
-let digits = @moonucd.Nd.ranges()
-assert_eq(digits[0], (0x30, 0x39))
-assert_eq(digits[1], (0x660, 0x669))
-}</pre></div>
+as a list instead of a predicate.</p></div>
+</div>
+<div class="entry" id="moonucd-collateconfig">
+<h3><span class="kind">struct</span>CollateConfig</h3>
+<p>Configuration record for UTS #10 Unicode Collation Algorithm.</p>
+<pre class="sig">pub(all) struct CollateConfig {</pre>
+<ul class="variants"><li>strength : CollateStrength</li><li>alternate : AlternateHandling</li><li>numeric : Bool</li><li>backwards : Bool</li></ul>
+<p>The type derives <code>Eq</code>, <code>Debug</code>.</p>
+</div>
+<div class="entry" id="moonucd-collatestrength">
+<h3><span class="kind">enum</span>CollateStrength</h3>
+<p>UTS #10 collation comparison strength.</p>
+<pre class="sig">pub(all) enum CollateStrength {</pre>
+<ul class="variants"><li>Primary</li><li>Secondary</li><li>Tertiary</li><li>Quaternary</li><li>Identical</li></ul>
+<p>The type implements <code>Show</code>, and derives <code>Compare</code>, <code>Eq</code>, <code>Hash</code>, <code>Debug</code>, <code>FromJson</code>, <code>ToJson</code>.</p>
+</div>
+<div class="entry" id="moonucd-linebreakconfig">
+<h3><span class="kind">struct</span>LineBreakConfig</h3>
+<p>Configuration record for UAX #14 line breaking with CSS Text Level 4 style.</p>
+<pre class="sig">pub(all) struct LineBreakConfig {</pre>
+<ul class="variants"><li>style : LineBreakStyle</li><li>break_all : Bool</li><li>keep_all : Bool</li></ul>
+<p>The type derives <code>Eq</code>, <code>Debug</code>.</p>
+</div>
+<div class="entry" id="moonucd-linebreakstyle">
+<h3><span class="kind">enum</span>LineBreakStyle</h3>
+<p>CSS Text Level 4 line-breaking strictness style.</p>
+<pre class="sig">pub(all) enum LineBreakStyle {</pre>
+<ul class="variants"><li>Strict</li><li>Normal</li><li>Loose</li></ul>
+<p>The type implements <code>Show</code>, and derives <code>Compare</code>, <code>Eq</code>, <code>Hash</code>, <code>Debug</code>, <code>FromJson</code>, <code>ToJson</code>.</p>
 </div>
 <div class="entry" id="moonucd-numeric">
 <h3><span class="kind">enum</span>Numeric</h3>
 <p>Numeric_Type, for characters that have one.</p>
 <pre class="sig">pub(all) enum Numeric {</pre>
 <ul class="variants"><li>Decimal</li><li>Digit</li><li>Numeric</li></ul>
-<p>The type derives <code>Eq</code>, <code>Debug</code>.</p>
+<p>The type derives <code>Compare</code>, <code>Eq</code>, <code>Hash</code>, <code>Debug</code>, <code>FromJson</code>, <code>ToJson</code>.</p>
 </div>
 <div class="entry" id="moonucd-property">
 <h3><span class="kind">enum</span>Property</h3>
 <p>A binary property from PropList, DerivedCoreProperties and emoji-data.</p>
 <pre class="sig">pub(all) enum Property {</pre>
 <ul class="variants"><li>Alphabetic</li><li>Lowercase</li><li>Uppercase</li><li>Cased</li><li>CaseIgnorable</li><li>ChangesWhenLowercased</li><li>ChangesWhenUppercased</li><li>ChangesWhenTitlecased</li><li>ChangesWhenCasefolded</li><li>ChangesWhenCasemapped</li><li>IdStart</li><li>IdContinue</li><li>XidStart</li><li>XidContinue</li><li>DefaultIgnorableCodePoint</li><li>GraphemeExtend</li><li>GraphemeBase</li><li>Math</li><li>WhiteSpace</li><li>BidiControl</li><li>JoinControl</li><li>Dash</li><li>Hyphen</li><li>QuotationMark</li><li>TerminalPunctuation</li><li>HexDigit</li><li>AsciiHexDigit</li><li>Ideographic</li><li>Diacritic</li><li>Extender</li><li>NoncharacterCodePoint</li><li>IdsBinaryOperator</li><li>IdsTrinaryOperator</li><li>Radical</li><li>UnifiedIdeograph</li><li>Deprecated</li><li>SoftDotted</li><li>LogicalOrderException</li><li>SentenceTerminal</li><li>VariationSelector</li><li>PatternWhiteSpace</li><li>PatternSyntax</li><li>PrependedConcatenationMark</li><li>RegionalIndicator</li><li>Emoji</li><li>EmojiPresentation</li><li>EmojiModifier</li><li>EmojiModifierBase</li><li>EmojiComponent</li><li>ExtendedPictographic</li></ul>
-<p>The type derives <code>Eq</code>, <code>Debug</code>.</p>
+<p>The type derives <code>Compare</code>, <code>Eq</code>, <code>Hash</code>, <code>Debug</code>, <code>FromJson</code>, <code>ToJson</code>.</p>
+<div class="member" id="moonucd-property-of"><pre class="sig">pub fn Property::of(StringView) -&gt; Self?</pre><p>Resolve a binary property name or UCD <code>PropertyAliases.txt</code> short alias
+(such as <code>"WSpace"</code>, <code>"Alpha"</code>, <code>"XIDC"</code>, <code>"ExtPict"</code>) under UAX #44 LM3
+loose matching.</p></div>
 <div class="member" id="moonucd-property-ranges"><pre class="sig">pub fn Property::ranges(Self) -&gt; Array[(Int32, Int32)]</pre><p>The ranges the binary property covers: closed intervals, ascending by their
-start, neighbours joined.</p><pre class="code">test {
-let dashes = @moonucd.Dash.ranges()
-assert_eq(dashes[0], (0x2D, 0x2D))
-assert_true(dashes.contains((0x2010, 0x2015)))
-}</pre></div>
+start, neighbours joined.</p></div>
+</div>
+<div class="entry" id="moonucd-restrictionlevel">
+<h3><span class="kind">enum</span>RestrictionLevel</h3>
+<p>UTS #39 §5.2 identifier restriction levels.</p>
+<pre class="sig">pub(all) enum RestrictionLevel {</pre>
+<ul class="variants"><li>AsciiOnly</li><li>SingleScript</li><li>HighlyRestrictive</li><li>ModeratelyRestrictive</li><li>MinimallyRestrictive</li><li>Unrestricted</li></ul>
+<p>The type implements <code>Show</code>, and derives <code>Compare</code>, <code>Eq</code>, <code>Hash</code>, <code>Debug</code>, <code>FromJson</code>, <code>ToJson</code>.</p>
+</div>
+<div class="entry" id="moonucd-securityconfig">
+<h3><span class="kind">struct</span>SecurityConfig</h3>
+<p>Configuration record for UTS #39 Unicode security checks.</p>
+<pre class="sig">pub(all) struct SecurityConfig {</pre>
+<ul class="variants"><li>level : RestrictionLevel</li><li>allow_unassigned : Bool</li><li>check_trojan : Bool</li></ul>
+<p>The type derives <code>Eq</code>, <code>Debug</code>.</p>
+</div>
+<div class="entry" id="moonucd-widthconfig">
+<h3><span class="kind">struct</span>WidthConfig</h3>
+<p>Configuration record for terminal cell width measurement.</p>
+<pre class="sig">pub(all) struct WidthConfig {</pre>
+<ul class="variants"><li>ambiguous : Int32</li><li>strip_ansi : Bool</li><li>tab_width : Int32</li></ul>
+<p>The type derives <code>Eq</code>, <code>Debug</code>.</p>
+</div>
+</section>
+<section id="trie-top">
+<div class="band-head"><h2>trie</h2><span class="route">moonbitstack/moonucd/trie</span></div>
+<p>Three-stage shift <code>CodePointTrie</code> and front-coded <code>PrefixLexicon</code> over compact <code>Bytes</code> slabs.</p>
+<div class="entry" id="trie-concat_bytes">
+<h3><span class="kind">fn</span>concat_bytes</h3>
+<pre class="sig">pub fn concat_bytes(Array[Bytes]) -&gt; Bytes</pre><p>Concatenate an array of <code>Bytes</code> slabs into a single contiguous <code>Bytes</code>.</p></div>
+<div class="entry" id="trie-decode_ranges">
+<h3><span class="kind">fn</span>decode_ranges</h3>
+<pre class="sig">pub fn decode_ranges(Bytes, Int32, Int32) -&gt; Array[(Int32, Int32)]</pre><p>Decode delta-varint encoded inclusive <code>(start, end)</code> ranges from
+<code>slab[start..end]</code>. Each range stores <code>gap = start - prev_end - 1</code> (or
+<code>start</code> for the first range) and <code>span = end - start</code>.</p></div>
+<div class="entry" id="trie-find_delta_cp">
+<h3><span class="kind">fn</span>find_delta_cp</h3>
+<pre class="sig">pub fn find_delta_cp(Bytes, Bytes, Bytes, Int32, Int32, Int32) -&gt; Int32?</pre><p>Locate <code>cp</code> inside a block-indexed delta-varint sorted code-point table.
+<code>block_cps</code> stores the first code point of each block (3-byte LE),
+<code>block_offsets</code> stores the byte offset into <code>deltas</code> (3-byte LE), and
+<code>deltas</code> stores <code>block_size - 1</code> positive gaps (<code>cp[k] - cp[k - 1]</code>) per
+block as ULEB128.</p></div>
+<div class="entry" id="trie-find_u24">
+<h3><span class="kind">fn</span>find_u24</h3>
+<pre class="sig">pub fn find_u24(Bytes, Int32, Int32) -&gt; Int32?</pre><p>Binary search a sorted array of <code>count</code> 3-byte little-endian code points.</p></div>
+<div class="entry" id="trie-find_u24_range">
+<h3><span class="kind">fn</span>find_u24_range</h3>
+<pre class="sig">pub fn find_u24_range(Bytes, Bytes, Int32, Int32) -&gt; Int32?</pre><p>Binary search sorted disjoint inclusive ranges packed as 3-byte LE arrays.</p></div>
+<div class="entry" id="trie-get_delta_cp">
+<h3><span class="kind">fn</span>get_delta_cp</h3>
+<pre class="sig">pub fn get_delta_cp(Bytes, Bytes, Bytes, Int32, Int32) -&gt; Int32</pre><p>Read the code point at <code>index</code> inside a block-indexed delta-varint table.</p></div>
+<div class="entry" id="trie-read_varint">
+<h3><span class="kind">fn</span>read_varint</h3>
+<pre class="sig">pub fn read_varint(Bytes, Int32) -&gt; (Int32, Int32)</pre><p>Decode an unsigned LEB128 varint starting at <code>off</code>, returning
+<code>(value, next_off)</code>.</p></div>
+<div class="entry" id="trie-u16_le">
+<h3><span class="kind">fn</span>u16_le</h3>
+<pre class="sig">pub fn u16_le(Bytes, Int32) -&gt; Int32</pre><p>Read a little-endian unsigned 16-bit integer at byte offset <code>off</code>.</p></div>
+<div class="entry" id="trie-u24_le">
+<h3><span class="kind">fn</span>u24_le</h3>
+<pre class="sig">pub fn u24_le(Bytes, Int32) -&gt; Int32</pre><p>Read a little-endian unsigned 24-bit integer at byte offset <code>off</code>.</p></div>
+<div class="entry" id="trie-u32_le">
+<h3><span class="kind">fn</span>u32_le</h3>
+<pre class="sig">pub fn u32_le(Bytes, Int32) -&gt; Int32</pre><p>Read a little-endian 32-bit integer at byte offset <code>off</code>.</p></div>
+<div class="entry" id="trie-codepointtrie">
+<h3><span class="kind">struct</span>CodePointTrie</h3>
+<p>Compact read-only <code>Bytes</code>-backed three-stage shift trie for Unicode scalar
+values (<code>U+0000..U+10FFFF</code>):
+- BMP (<code>0..0xFFFF</code>): 2-stage shift (<code>bmp_index[cp &gt;&gt; 6]</code> -&gt; 64-entry leaf)
+- Supplementary (<code>0x10000..0x10FFFF</code>): 3-stage deduplicated block table
+(<code>supp_l1[s &gt;&gt; 12]</code> -&gt; 64-entry L2 block -&gt; 64-entry leaf block).</p>
+<pre class="sig">pub struct CodePointTrie[T] {</pre>
+<ul class="variants"><li>bmp_index : Bytes</li><li>supp_l1 : Bytes</li><li>supp_l2 : Bytes</li><li>data : Bytes</li><li>width : Int32</li><li>decode : (Int32) -&gt; T</li></ul>
+<div class="member" id="trie-codepointtrie-get"><pre class="sig">pub fn[T] CodePointTrie::get(Self[T], Char) -&gt; T</pre><p>Look up the decoded value for scalar character <code>ch</code>.</p></div>
+<div class="member" id="trie-codepointtrie-get_cp"><pre class="sig">pub fn[T] CodePointTrie::get_cp(Self[T], Int32) -&gt; T</pre><p>Look up the decoded value for code point <code>cp</code>.</p></div>
+<div class="member" id="trie-codepointtrie-get_raw"><pre class="sig">pub fn[T] CodePointTrie::get_raw(Self[T], Int32) -&gt; Int32</pre><p>Look up the raw integer slot value for code point <code>cp</code>.</p></div>
+<div class="member" id="trie-codepointtrie-new"><pre class="sig">pub fn[T] CodePointTrie::new(Bytes, Bytes, Bytes, Bytes, Int32, (Int32) -&gt; T) -&gt; Self[T]</pre><p>Construct a typed <code>CodePointTrie[T]</code> from compact <code>Bytes</code> slabs and a raw
+integer decoder.</p></div>
+<div class="member" id="trie-codepointtrie-raw"><pre class="sig">pub fn CodePointTrie::raw(Bytes, Bytes, Bytes, Bytes, Int32) -&gt; Self[Int32]</pre><p>Construct an untyped <code>CodePointTrie[Int32]</code> returning raw unsigned integer
+values directly.</p></div>
+</div>
+<div class="entry" id="trie-prefixlexicon">
+<h3><span class="kind">struct</span>PrefixLexicon</h3>
+<p>Front-coded ASCII prefix lexicon grouped into fixed-size blocks for O(1)
+bounded decoding of character names and large string dictionaries.</p>
+<pre class="sig">pub struct PrefixLexicon {</pre>
+<ul class="variants"><li>block_offsets : Bytes</li><li>entries : Bytes</li><li>block_size : Int32</li><li>count : Int32</li></ul>
+<div class="member" id="trie-prefixlexicon-get"><pre class="sig">pub fn PrefixLexicon::get(Self, Int32) -&gt; String</pre><p>Decode entry <code>index</code> as an ASCII <code>String</code>.</p></div>
+<div class="member" id="trie-prefixlexicon-length"><pre class="sig">pub fn PrefixLexicon::length(Self) -&gt; Int32</pre><p>Number of strings stored in the lexicon.</p></div>
+<div class="member" id="trie-prefixlexicon-new"><pre class="sig">pub fn PrefixLexicon::new(Bytes, Bytes, Int32, Int32) -&gt; Self</pre><p>Create a <code>PrefixLexicon</code> over front-coded <code>entries</code> with 3-byte LE block
+byte offsets in <code>block_offsets</code>.</p></div>
 </div>
 </section>
 <section id="age-top">
@@ -320,34 +567,18 @@ one, and <code>[script(ch)]</code> when it does not.</p></div>
 <code>Show</code> writes; <code>Script::of</code> reads both it and the four-letter code.</p>
 <pre class="sig">pub(all) enum Script {</pre>
 <ul class="variants"><li>Adlam</li><li>Ahom</li><li>AnatolianHieroglyphs</li><li>Arabic</li><li>Armenian</li><li>Avestan</li><li>Balinese</li><li>Bamum</li><li>BassaVah</li><li>Batak</li><li>Bengali</li><li>BeriaErfe</li><li>Bhaiksuki</li><li>Bopomofo</li><li>Brahmi</li><li>Braille</li><li>Buginese</li><li>Buhid</li><li>CanadianAboriginal</li><li>Carian</li><li>CaucasianAlbanian</li><li>Chakma</li><li>Cham</li><li>Cherokee</li><li>Chorasmian</li><li>Common</li><li>Coptic</li><li>Cuneiform</li><li>Cypriot</li><li>CyproMinoan</li><li>Cyrillic</li><li>Deseret</li><li>Devanagari</li><li>DivesAkuru</li><li>Dogra</li><li>Duployan</li><li>EgyptianHieroglyphs</li><li>Elbasan</li><li>Elymaic</li><li>Ethiopic</li><li>Garay</li><li>Georgian</li><li>Glagolitic</li><li>Gothic</li><li>Grantha</li><li>Greek</li><li>Gujarati</li><li>GunjalaGondi</li><li>Gurmukhi</li><li>GurungKhema</li><li>Han</li><li>Hangul</li><li>HanifiRohingya</li><li>Hanunoo</li><li>Hatran</li><li>Hebrew</li><li>Hiragana</li><li>ImperialAramaic</li><li>Inherited</li><li>InscriptionalPahlavi</li><li>InscriptionalParthian</li><li>Javanese</li><li>Kaithi</li><li>Kannada</li><li>Katakana</li><li>KatakanaOrHiragana</li><li>Kawi</li><li>KayahLi</li><li>Kharoshthi</li><li>KhitanSmallScript</li><li>Khmer</li><li>Khojki</li><li>Khudawadi</li><li>KiratRai</li><li>Lao</li><li>Latin</li><li>Lepcha</li><li>Limbu</li><li>LinearA</li><li>LinearB</li><li>Lisu</li><li>Lycian</li><li>Lydian</li><li>Mahajani</li><li>Makasar</li><li>Malayalam</li><li>Mandaic</li><li>Manichaean</li><li>Marchen</li><li>MasaramGondi</li><li>Medefaidrin</li><li>MeeteiMayek</li><li>MendeKikakui</li><li>MeroiticCursive</li><li>MeroiticHieroglyphs</li><li>Miao</li><li>Modi</li><li>Mongolian</li><li>Mro</li><li>Multani</li><li>Myanmar</li><li>Nabataean</li><li>NagMundari</li><li>Nandinagari</li><li>NewTaiLue</li><li>Newa</li><li>Nko</li><li>Nushu</li><li>NyiakengPuachueHmong</li><li>Ogham</li><li>OlChiki</li><li>OlOnal</li><li>OldHungarian</li><li>OldItalic</li><li>OldNorthArabian</li><li>OldPermic</li><li>OldPersian</li><li>OldSogdian</li><li>OldSouthArabian</li><li>OldTurkic</li><li>OldUyghur</li><li>Oriya</li><li>Osage</li><li>Osmanya</li><li>PahawhHmong</li><li>Palmyrene</li><li>PauCinHau</li><li>PhagsPa</li><li>Phoenician</li><li>PsalterPahlavi</li><li>Rejang</li><li>Runic</li><li>Samaritan</li><li>Saurashtra</li><li>Sharada</li><li>Shavian</li><li>Siddham</li><li>Sidetic</li><li>SignWriting</li><li>Sinhala</li><li>Sogdian</li><li>SoraSompeng</li><li>Soyombo</li><li>Sundanese</li><li>Sunuwar</li><li>SylotiNagri</li><li>Syriac</li><li>Tagalog</li><li>Tagbanwa</li><li>TaiLe</li><li>TaiTham</li><li>TaiViet</li><li>TaiYo</li><li>Takri</li><li>Tamil</li><li>Tangsa</li><li>Tangut</li><li>Telugu</li><li>Thaana</li><li>Thai</li><li>Tibetan</li><li>Tifinagh</li><li>Tirhuta</li><li>Todhri</li><li>TolongSiki</li><li>Toto</li><li>TuluTigalari</li><li>Ugaritic</li><li>Unknown</li><li>Vai</li><li>Vithkuqi</li><li>Wancho</li><li>WarangCiti</li><li>Yezidi</li><li>Yi</li><li>ZanabazarSquare</li></ul>
-<p>The type implements <code>Show</code>, and derives <code>Eq</code>, <code>Debug</code>.</p>
+<p>The type implements <code>Show</code>, and derives <code>Compare</code>, <code>Eq</code>, <code>Hash</code>, <code>Debug</code>, <code>FromJson</code>, <code>ToJson</code>.</p>
 <div class="member" id="script-script-extended_ranges"><pre class="sig">pub fn Script::extended_ranges(Self) -&gt; Array[(Int32, Int32)]</pre><p>The ranges where the script is one of the scripts a character is used
 with: Script_Extensions where the database writes one, and the script the
 character is listed under where it does not. A character shared between
 scripts changes hands, so this is not <code>ranges</code> plus more: the prolonged
 sound mark is Common on its own, and here it belongs to Hiragana and
-Katakana instead.</p><pre class="code">test {
-let holds = fn(ranges : Array[(Int32, Int32)], cp : Int32) -&gt; Bool {
-for (a, b) in ranges {
-if a &lt;= cp &amp;&amp; cp &lt;= b {
-return true
-}
-}
-false
-}
-assert_true(holds(@script.Katakana.extended_ranges(), 0x30FC))
-assert_true(holds(@script.Hiragana.extended_ranges(), 0x30FC))
-assert_true(!holds(@script.Katakana.ranges(), 0x30FC))
-}</pre></div>
+Katakana instead.</p></div>
 <div class="member" id="script-script-of"><pre class="sig">pub fn Script::of(StringView) -&gt; Self?</pre><p>The script called <code>name</code> — a long name ("Latin", "Old Italic") or a
 four-letter code ("Latn", "Ital"), matched the loose way of UAX #44
 (LM3): case, spaces, underscores, hyphens and a leading "is" are ignored.</p></div>
 <div class="member" id="script-script-ranges"><pre class="sig">pub fn Script::ranges(Self) -&gt; Array[(Int32, Int32)]</pre><p>The ranges the script covers: closed intervals, ascending by their start,
-neighbours joined.</p><pre class="code">test {
-let greek = @script.Greek.ranges()
-assert_eq(greek[0], (0x370, 0x373))
-assert_true(greek.length() &gt; 30)
-}</pre></div>
+neighbours joined.</p></div>
 </div>
 </section>
 <section id="normalize-top">
@@ -368,6 +599,20 @@ separated, upper-case, four-digit-hex sequence, or <code>""</code> when <code>ch
 <pre class="sig">pub fn normalize(Form, StringView) -&gt; String</pre><p><code>s</code> in <code>form</code> — NFC, NFD, NFKC or NFKD — exactly as Unicode defines it:
 decompose recursively, put the sequence in canonical order, then compose the
 decomposed form when <code>form</code> is a composed one.</p></div>
+<div class="entry" id="normalize-normalize_iter">
+<h3><span class="kind">fn</span>normalize_iter</h3>
+<pre class="sig">pub fn normalize_iter(Form, Iter[Char]) -&gt; Iter[Char]</pre><p>Lazily normalize a <code>Char</code> iterator under <code>form</code> using streaming starter
+segmentation.</p></div>
+<div class="entry" id="normalize-quick_check">
+<h3><span class="kind">fn</span>quick_check</h3>
+<pre class="sig">pub fn quick_check(Form, StringView) -&gt; QuickCheck</pre><p>UAX #15 §9.1 Quick_Check scan over <code>s</code> for <code>form</code>. Pure ASCII short-circuits
+directly to <code>Yes</code> with zero table lookups.</p></div>
+<div class="entry" id="normalize-stream_safe">
+<h3><span class="kind">fn</span>stream_safe</h3>
+<pre class="sig">pub fn stream_safe(StringView) -&gt; String</pre><p>UAX #15-D4 Stream-Safe Text Format: ensures no run of consecutive
+non-starters (combining class &gt; 0) after NFD decomposition exceeds 30 by
+inserting <code>U+034F</code> (COMBINING GRAPHEME JOINER) before any character that
+would overflow the limit.</p></div>
 <div class="entry" id="normalize-version">
 <h3><span class="kind">fn</span>version</h3>
 <pre class="sig">pub fn version() -&gt; String</pre><p>The version of the Unicode Character Database the tables come from.</p></div>
@@ -377,12 +622,60 @@ decomposed form when <code>form</code> is a composed one.</p></div>
 NFKD are the decomposed forms.</p>
 <pre class="sig">pub(all) enum Form {</pre>
 <ul class="variants"><li>NFC</li><li>NFD</li><li>NFKC</li><li>NFKD</li></ul>
-<p>The type implements <code>Show</code>, and derives <code>Eq</code>, <code>Debug</code>.</p>
+<p>The type implements <code>Show</code>, and derives <code>Compare</code>, <code>Eq</code>, <code>Hash</code>, <code>Debug</code>, <code>FromJson</code>, <code>ToJson</code>.</p>
+</div>
+<div class="entry" id="normalize-normalizer">
+<h3><span class="kind">type</span>Normalizer</h3>
+<p>Incremental streaming UAX #15 normalizer that buffers only between safe
+canonical starter boundaries, guaranteeing bit-identical output to
+whole-string <code>normalize(form, s)</code>.</p>
+<pre class="sig">type Normalizer</pre>
+<div class="member" id="normalize-normalizer-finish"><pre class="sig">pub fn Normalizer::finish(Self) -&gt; Array[Char]</pre><p>Flush all remaining buffered characters at end-of-stream and reset.</p></div>
+<div class="member" id="normalize-normalizer-new"><pre class="sig">pub fn Normalizer::new(Form) -&gt; Self</pre><p>Create a streaming <code>Normalizer</code> for <code>form</code>.</p></div>
+<div class="member" id="normalize-normalizer-push"><pre class="sig">pub fn Normalizer::push(Self, Char) -&gt; Array[Char]</pre><p>Feed one Unicode scalar value <code>ch</code> and return all newly finalized
+normalized characters.</p></div>
+<div class="member" id="normalize-normalizer-reset"><pre class="sig">pub fn Normalizer::reset(Self) -&gt; Unit</pre><p>Reset internal buffered state without reallocating.</p></div>
+</div>
+<div class="entry" id="normalize-quickcheck">
+<h3><span class="kind">enum</span>QuickCheck</h3>
+<p>Tri-state UAX #15 Quick_Check verdict: <code>Yes</code> guarantees the input is
+already normalized (zero allocation), <code>No</code> guarantees it is not, and
+<code>Maybe</code> requires full decomposition/recomposition to decide.</p>
+<pre class="sig">pub(all) enum QuickCheck {</pre>
+<ul class="variants"><li>Yes</li><li>No</li><li>Maybe</li></ul>
+<p>The type implements <code>Show</code>, and derives <code>Compare</code>, <code>Eq</code>, <code>Hash</code>, <code>Debug</code>, <code>FromJson</code>, <code>ToJson</code>.</p>
+</div>
+</section>
+<section id="emoji-top">
+<div class="band-head"><h2>emoji</h2><span class="route">moonbitstack/moonucd/emoji</span></div>
+<p>UTS #51 RGI emoji classification and sequence prefix matching.</p>
+<div class="entry" id="emoji-classify_emoji">
+<h3><span class="kind">fn</span>classify_emoji</h3>
+<pre class="sig">pub fn classify_emoji(StringView) -&gt; EmojiKind?</pre><p>Classify an exact RGI emoji sequence per UTS #51 (<code>emoji-sequences.txt</code> and
+<code>emoji-zwj-sequences.txt</code>), returning <code>None</code> if <code>s</code> is not an exact RGI
+emoji.</p></div>
+<div class="entry" id="emoji-emoji_prefix">
+<h3><span class="kind">fn</span>emoji_prefix</h3>
+<pre class="sig">pub fn emoji_prefix(StringView) -&gt; Int32?</pre><p>Longest RGI emoji sequence at the start of <code>s</code>, returning its length in
+UTF-16 code units, or <code>None</code> if <code>s</code> does not begin with an RGI emoji.</p></div>
+<div class="entry" id="emoji-is_rgi_emoji">
+<h3><span class="kind">fn</span>is_rgi_emoji</h3>
+<pre class="sig">pub fn is_rgi_emoji(StringView) -&gt; Bool</pre><p>True when <code>s</code> is an exact Unicode 17.0 RGI (Recommended for General
+Interchange) emoji sequence.</p></div>
+<div class="entry" id="emoji-version">
+<h3><span class="kind">fn</span>version</h3>
+<pre class="sig">pub fn version() -&gt; String</pre><p>The version of the Unicode Emoji standard the tables come from.</p></div>
+<div class="entry" id="emoji-emojikind">
+<h3><span class="kind">enum</span>EmojiKind</h3>
+<p>UTS #51 RGI Emoji sequence category.</p>
+<pre class="sig">pub(all) enum EmojiKind {</pre>
+<ul class="variants"><li>Basic</li><li>Keycap</li><li>Flag</li><li>TagFlag</li><li>ModifierSeq</li><li>ZwjSeq</li></ul>
+<p>The type implements <code>Show</code>, and derives <code>Compare</code>, <code>Eq</code>, <code>Hash</code>, <code>Debug</code>, <code>FromJson</code>, <code>ToJson</code>.</p>
 </div>
 </section>
 <section id="width-top">
 <div class="band-head"><h2>width</h2><span class="route">moonbitstack/moonucd/width</span></div>
-<p>Terminal cells and East Asian Width.</p>
+<p>East Asian Width and cluster/emoji-aware terminal cell width with ANSI stripping.</p>
 <div class="entry" id="width-east_asian_width">
 <h3><span class="kind">fn</span>east_asian_width</h3>
 <pre class="sig">pub fn east_asian_width(Char) -&gt; Eaw</pre><p>The East Asian Width of <code>ch</code> (see <code>Eaw</code>).</p></div>
@@ -393,6 +686,12 @@ character. A Zero Width Joiner hides the character after it, so an emoji
 sequence counts once, and a Variation Selector 16 (U+FE0F) after a
 character that takes an emoji presentation widens it by one cell.
 <code>ambiguous</code> is as for <code>width</code>.</p></div>
+<div class="entry" id="width-text_width_with">
+<h3><span class="kind">fn</span>text_width_with</h3>
+<pre class="sig">pub fn text_width_with(StringView, config? : @moonucd.WidthConfig, ambiguous? : Int32, strip_ansi? : Bool, tab_width? : Int32, wins? : @moonknob.Wins, clash? : @moonknob.OnClash[@moonucd.WidthConfig], loc~ : SourceLoc) -&gt; Int32</pre><p>Cluster-aware terminal display width configured via <code>@moonknob.Merge</code>
+(<code>@moonucd.WidthConfig</code>): supports <code>ambiguous</code> cell width, transparent
+ANSI CSI/OSC escape sequence skipping (<code>strip_ansi</code>), and tab-stop alignment
+(<code>tab_width</code>).</p></div>
 <div class="entry" id="width-version">
 <h3><span class="kind">fn</span>version</h3>
 <pre class="sig">pub fn version() -&gt; String</pre><p>The version of the Unicode Character Database the width data comes from.</p></div>
@@ -412,7 +711,7 @@ Ambiguous (A) depends on context, and Neutral (N) defaults to one. Unassigned
 code points and surrogates are Neutral.</p>
 <pre class="sig">pub(all) enum Eaw {</pre>
 <ul class="variants"><li>A<small>Ambiguous</small></li><li>F<small>Fullwidth</small></li><li>H<small>Halfwidth</small></li><li>N<small>Neutral (the default)</small></li><li>Na<small>Narrow</small></li><li>W<small>Wide</small></li></ul>
-<p>The type implements <code>Show</code>, and derives <code>Eq</code>, <code>Debug</code>.</p>
+<p>The type implements <code>Show</code>, and derives <code>Compare</code>, <code>Eq</code>, <code>Hash</code>, <code>Debug</code>, <code>FromJson</code>, <code>ToJson</code>.</p>
 </div>
 </section>
 <section id="segment-top">
@@ -432,15 +731,29 @@ between <code>cps[i]</code> and <code>cps[i + 1]</code>, following UAX #29.</p><
 <div class="entry" id="segment-grapheme_clusters">
 <h3><span class="kind">fn</span>grapheme_clusters</h3>
 <pre class="sig">pub fn grapheme_clusters(StringView) -&gt; Array[String]</pre><p>The extended grapheme clusters of a string.</p></div>
+<div class="entry" id="segment-graphemes_iter">
+<h3><span class="kind">fn</span>graphemes_iter</h3>
+<pre class="sig">pub fn graphemes_iter(StringView) -&gt; Iter[StringView]</pre><p>Zero-copy iterator over extended grapheme cluster <code>StringView</code> slices of <code>s</code>.</p></div>
+<div class="entry" id="segment-prev_grapheme_boundary">
+<h3><span class="kind">fn</span>prev_grapheme_boundary</h3>
+<pre class="sig">pub fn prev_grapheme_boundary(StringView, Int32) -&gt; Int32?</pre><p>Reverse grapheme cursor: returns the UTF-16 offset of the previous grapheme
+cluster boundary strictly before <code>at</code>, or <code>None</code> when <code>at &lt;= 0</code> or <code>s</code> is
+empty.</p></div>
 <div class="entry" id="segment-sb_property">
 <h3><span class="kind">fn</span>sb_property</h3>
 <pre class="sig">pub fn sb_property(Char) -&gt; Sb</pre><p>The Sentence_Break property value of a character.</p></div>
+<div class="entry" id="segment-sentence_at">
+<h3><span class="kind">fn</span>sentence_at</h3>
+<pre class="sig">pub fn sentence_at(StringView, Int32) -&gt; (Int32, Int32)</pre><p>The sentence holding the UTF-16 offset <code>at</code>, as <code>(start, end)</code>.</p></div>
 <div class="entry" id="segment-sentence_boundaries">
 <h3><span class="kind">fn</span>sentence_boundaries</h3>
 <pre class="sig">pub fn sentence_boundaries(Array[Int32]) -&gt; Array[Bool]</pre><p>Sentence boundaries, following UAX #29.</p></div>
 <div class="entry" id="segment-sentences">
 <h3><span class="kind">fn</span>sentences</h3>
 <pre class="sig">pub fn sentences(StringView) -&gt; Array[String]</pre><p>The sentences of a string.</p></div>
+<div class="entry" id="segment-sentences_iter">
+<h3><span class="kind">fn</span>sentences_iter</h3>
+<pre class="sig">pub fn sentences_iter(StringView) -&gt; Iter[StringView]</pre><p>Zero-copy iterator over UAX #29 sentence <code>StringView</code> slices of <code>s</code>.</p></div>
 <div class="entry" id="segment-version">
 <h3><span class="kind">fn</span>version</h3>
 <pre class="sig">pub fn version() -&gt; String</pre><p>The version of the Unicode Character Database the tables come from.</p></div>
@@ -457,36 +770,82 @@ between <code>cps[i]</code> and <code>cps[i + 1]</code>, following UAX #29.</p><
 <div class="entry" id="segment-words">
 <h3><span class="kind">fn</span>words</h3>
 <pre class="sig">pub fn words(StringView) -&gt; Array[String]</pre><p>The words of a string.</p></div>
+<div class="entry" id="segment-words_alnum">
+<h3><span class="kind">fn</span>words_alnum</h3>
+<pre class="sig">pub fn words_alnum(StringView) -&gt; Array[StringView]</pre><p>Zero-copy UAX #29 word slices filtered to keep only alphanumeric / letter /
+numeric words (dropping pure whitespace and punctuation runs).</p></div>
+<div class="entry" id="segment-words_iter">
+<h3><span class="kind">fn</span>words_iter</h3>
+<pre class="sig">pub fn words_iter(StringView) -&gt; Iter[StringView]</pre><p>Zero-copy iterator over UAX #29 word <code>StringView</code> slices of <code>s</code>.</p></div>
 <div class="entry" id="segment-gcb">
 <h3><span class="kind">enum</span>Gcb</h3>
 <p>A Grapheme_Cluster_Break property value.</p>
 <pre class="sig">pub(all) enum Gcb {</pre>
 <ul class="variants"><li>Other</li><li>CR</li><li>LF</li><li>Control</li><li>Extend</li><li>ZWJ</li><li>RegionalIndicator</li><li>Prepend</li><li>SpacingMark</li><li>L</li><li>V</li><li>T</li><li>LV</li><li>LVT</li></ul>
-<p>The type implements <code>Show</code>, and derives <code>Eq</code>, <code>Debug</code>.</p>
+<p>The type implements <code>Show</code>, and derives <code>Compare</code>, <code>Eq</code>, <code>Hash</code>, <code>Debug</code>, <code>FromJson</code>, <code>ToJson</code>.</p>
+</div>
+<div class="entry" id="segment-graphemestream">
+<h3><span class="kind">type</span>GraphemeStream</h3>
+<p>Incremental chunk-streaming extended grapheme cluster segmenter.
+Emits cumulative UTF-16 end offsets of completed clusters, bit-identical
+to whole-string <code>graphemes_iter</code> under arbitrary chunk splits.</p>
+<pre class="sig">type GraphemeStream</pre>
+<div class="member" id="segment-graphemestream-feed"><pre class="sig">pub fn GraphemeStream::feed(Self, StringView, eof? : Bool) -&gt; Array[Int32]</pre><p>Feed a <code>chunk</code> of text; pass <code>eof=true</code> on the final chunk to flush the
+trailing cluster boundary.</p></div>
+<div class="member" id="segment-graphemestream-new"><pre class="sig">pub fn GraphemeStream::new() -&gt; Self</pre><p>Create a fresh <code>GraphemeStream</code>.</p></div>
+<div class="member" id="segment-graphemestream-reset"><pre class="sig">pub fn GraphemeStream::reset(Self) -&gt; Unit</pre><p>Reset the stream to its initial empty state.</p></div>
 </div>
 <div class="entry" id="segment-sb">
 <h3><span class="kind">enum</span>Sb</h3>
 <p>A Sentence_Break property value.</p>
 <pre class="sig">pub(all) enum Sb {</pre>
 <ul class="variants"><li>Other</li><li>CR</li><li>LF</li><li>Sep</li><li>Extend</li><li>Format</li><li>Sp</li><li>Lower</li><li>Upper</li><li>OLetter</li><li>Numeric</li><li>ATerm</li><li>STerm</li><li>SContinue</li><li>Close</li></ul>
-<p>The type implements <code>Show</code>, and derives <code>Eq</code>, <code>Debug</code>.</p>
+<p>The type implements <code>Show</code>, and derives <code>Compare</code>, <code>Eq</code>, <code>Hash</code>, <code>Debug</code>, <code>FromJson</code>, <code>ToJson</code>.</p>
+</div>
+<div class="entry" id="segment-sentencestream">
+<h3><span class="kind">type</span>SentenceStream</h3>
+<p>Incremental chunk-streaming UAX #29 sentence segmenter.</p>
+<pre class="sig">type SentenceStream</pre>
+<div class="member" id="segment-sentencestream-feed"><pre class="sig">pub fn SentenceStream::feed(Self, StringView, eof? : Bool) -&gt; Array[Int32]</pre><p>Feed a <code>chunk</code> of text; pass <code>eof=true</code> on the final chunk to flush all
+remaining sentence boundaries.</p></div>
+<div class="member" id="segment-sentencestream-new"><pre class="sig">pub fn SentenceStream::new() -&gt; Self</pre><p>Create a fresh <code>SentenceStream</code>.</p></div>
+<div class="member" id="segment-sentencestream-reset"><pre class="sig">pub fn SentenceStream::reset(Self) -&gt; Unit</pre><p>Reset the stream to its initial empty state.</p></div>
 </div>
 <div class="entry" id="segment-wb">
 <h3><span class="kind">enum</span>Wb</h3>
 <p>A Word_Break property value.</p>
 <pre class="sig">pub(all) enum Wb {</pre>
 <ul class="variants"><li>Other</li><li>CR</li><li>LF</li><li>Newline</li><li>Extend</li><li>ZWJ</li><li>Format</li><li>RegionalIndicator</li><li>Katakana</li><li>ALetter</li><li>HebrewLetter</li><li>MidLetter</li><li>MidNumLet</li><li>MidNum</li><li>Numeric</li><li>ExtendNumLet</li><li>WSegSpace</li><li>DoubleQuote</li><li>SingleQuote</li></ul>
-<p>The type implements <code>Show</code>, and derives <code>Eq</code>, <code>Debug</code>.</p>
+<p>The type implements <code>Show</code>, and derives <code>Compare</code>, <code>Eq</code>, <code>Hash</code>, <code>Debug</code>, <code>FromJson</code>, <code>ToJson</code>.</p>
+</div>
+<div class="entry" id="segment-wordstream">
+<h3><span class="kind">type</span>WordStream</h3>
+<p>Incremental chunk-streaming UAX #29 word segmenter.
+Buffers only the minimal lookahead required by WB6/WB7b/WB12 and emits
+cumulative UTF-16 end offsets bit-identical to <code>words_iter</code>.</p>
+<pre class="sig">type WordStream</pre>
+<div class="member" id="segment-wordstream-feed"><pre class="sig">pub fn WordStream::feed(Self, StringView, eof? : Bool) -&gt; Array[Int32]</pre><p>Feed a <code>chunk</code> of text; pass <code>eof=true</code> on the final chunk to flush all
+pending word boundaries.</p></div>
+<div class="member" id="segment-wordstream-new"><pre class="sig">pub fn WordStream::new() -&gt; Self</pre><p>Create a fresh <code>WordStream</code>.</p></div>
+<div class="member" id="segment-wordstream-reset"><pre class="sig">pub fn WordStream::reset(Self) -&gt; Unit</pre><p>Reset the stream to its initial empty state.</p></div>
 </div>
 </section>
 <section id="linebreak-top">
 <div class="band-head"><h2>linebreak</h2><span class="route">moonbitstack/moonucd/linebreak</span></div>
-<p>Line-break opportunities, by UAX #14.</p>
+<p>UAX #14 line breaking with CSS Text Level 4 styles, open <code>Tailoring</code>, and <code>LineBreakStream</code>.</p>
 <div class="entry" id="linebreak-breaks">
 <h3><span class="kind">fn</span>breaks</h3>
 <pre class="sig">pub fn breaks(StringView) -&gt; Array[(Int32, Bool)]</pre><p>The break opportunities inside <code>s</code>, as the UTF-16 offset each line may
 end at and whether the line must end there (after a hard line break) or
 only may.</p></div>
+<div class="entry" id="linebreak-breaks_iter">
+<h3><span class="kind">fn</span>breaks_iter</h3>
+<pre class="sig">pub fn breaks_iter(StringView) -&gt; Iter[(Int32, Bool)]</pre><p>Lazy iterator of <code>(utf16_offset, mandatory)</code> line-break opportunities in <code>s</code>.</p></div>
+<div class="entry" id="linebreak-breaks_with">
+<h3><span class="kind">fn</span>breaks_with</h3>
+<pre class="sig">pub fn breaks_with(StringView, config? : @moonucd.LineBreakConfig, style? : @moonucd.LineBreakStyle, break_all? : Bool, keep_all? : Bool, tailoring? : &amp;Tailoring, wins? : @moonknob.Wins, clash? : @moonknob.OnClash[@moonucd.LineBreakConfig], loc~ : SourceLoc) -&gt; Array[(Int32, Bool)]</pre><p>Line-break opportunities inside <code>s</code> configured via <code>@moonknob.Merge</code>
+(<code>@moonucd.LineBreakConfig</code> with CSS Text Level 4 <code>Strict</code>/<code>Normal</code>/<code>Loose</code>,
+<code>break_all</code>, <code>keep_all</code>) and optional open <code>Tailoring</code>.</p></div>
 <div class="entry" id="linebreak-lb_property">
 <h3><span class="kind">fn</span>lb_property</h3>
 <pre class="sig">pub fn lb_property(Char) -&gt; Lb</pre><p>The line-break class of a character.</p></div>
@@ -505,7 +864,234 @@ a break opportunity falls between <code>cps[i]</code> and <code>cps[i + 1]</code
 <p>A line-break class, after the LB1 resolution the algorithm applies.</p>
 <pre class="sig">pub(all) enum Lb {</pre>
 <ul class="variants"><li>XX</li><li>AI</li><li>AK</li><li>AL</li><li>AP</li><li>AS</li><li>B2</li><li>BA</li><li>BB</li><li>BK</li><li>CB</li><li>CJ</li><li>CL</li><li>CM</li><li>CP</li><li>CR</li><li>EB</li><li>EM</li><li>EX</li><li>GL</li><li>H2</li><li>H3</li><li>HH</li><li>HL</li><li>HY</li><li>ID</li><li>IN</li><li>IS</li><li>JL</li><li>JT</li><li>JV</li><li>LF</li><li>NL</li><li>NS</li><li>NU</li><li>OP</li><li>PO</li><li>PR</li><li>QU</li><li>RI</li><li>SA</li><li>SG</li><li>SP</li><li>SY</li><li>VF</li><li>VI</li><li>WJ</li><li>ZW</li><li>ZWJ</li></ul>
-<p>The type implements <code>Show</code>, and derives <code>Eq</code>, <code>Debug</code>.</p>
+<p>The type implements <code>Show</code>, and derives <code>Compare</code>, <code>Eq</code>, <code>Hash</code>, <code>Debug</code>, <code>FromJson</code>, <code>ToJson</code>.</p>
+</div>
+<div class="entry" id="linebreak-linebreakstream">
+<h3><span class="kind">type</span>LineBreakStream</h3>
+<p>Incremental chunk-streaming UAX #14 line breaker. Buffers only the minimal
+lookahead required by LB9/LB15/LB19a/LB25/LB28a and compacts on hard breaks,
+yielding break offsets bit-identical to whole-string <code>breaks(s)</code> under
+arbitrary chunk splits.</p>
+<pre class="sig">type LineBreakStream</pre>
+<div class="member" id="linebreak-linebreakstream-feed"><pre class="sig">pub fn LineBreakStream::feed(Self, StringView, eof? : Bool) -&gt; Array[Int32]</pre><p>Feed a <code>chunk</code> of text and return newly confirmed UTF-16 line-break offsets.
+Pass <code>eof=true</code> on the final chunk.</p></div>
+<div class="member" id="linebreak-linebreakstream-feed_breaks"><pre class="sig">pub fn LineBreakStream::feed_breaks(Self, StringView, eof? : Bool) -&gt; Array[(Int32, Bool)]</pre><p>Feed a <code>chunk</code> of text and return newly confirmed <code>(utf16_offset, mandatory)</code>
+line-break opportunities. Pass <code>eof=true</code> on the final chunk.</p></div>
+<div class="member" id="linebreak-linebreakstream-new"><pre class="sig">pub fn LineBreakStream::new(config? : @moonucd.LineBreakConfig) -&gt; Self</pre><p>Create a fresh <code>LineBreakStream</code> with optional <code>LineBreakConfig</code>.</p></div>
+<div class="member" id="linebreak-linebreakstream-reset"><pre class="sig">pub fn LineBreakStream::reset(Self) -&gt; Unit</pre><p>Reset internal buffered state to empty.</p></div>
+</div>
+<div class="entry" id="linebreak-linebreakstyle">
+<h3><span class="kind">type</span>LineBreakStyle</h3>
+
+<pre class="sig">pub using @moonucd {type LineBreakStyle}</pre>
+</div>
+<div class="entry" id="linebreak-tailoring">
+<h3><span class="kind">trait</span>Tailoring</h3>
+<p>Open tailoring contract for custom UAX #14 line-breaking rules (e.g.,
+language-specific kinsoku shori, dictionary breaks, or domain-specific
+class overrides).</p>
+<pre class="sig">pub(open) trait Tailoring {</pre>
+<ul class="variants"><li>fn resolve_class(Self, Char, Lb) -&gt; Lb = _</li><li>fn allow_break(Self, Char, Lb, Char, Lb, Bool) -&gt; Bool = _</li></ul>
+</div>
+</section>
+<section id="bidi-top">
+<div class="band-head"><h2>bidi</h2><span class="route">moonbitstack/moonucd/bidi</span></div>
+<p>UAX #9 Bidirectional Algorithm with N0 paired brackets, <code>bmg</code> mirroring, and L1–L4 visual reordering.</p>
+<div class="entry" id="bidi-analyze_classes">
+<h3><span class="kind">fn</span>analyze_classes</h3>
+<pre class="sig">pub fn analyze_classes(Array[@moonucd.Bidi], dir? : ParagraphDirection) -&gt; (Int32, Array[Int32], Array[Int32])</pre><p>Analyze raw <code>Bidi</code> class sequences directly (for UAX #9 <code>BidiTest.txt</code>
+conformance and programmatic class-level callers).</p></div>
+<div class="entry" id="bidi-bmg">
+<h3><span class="kind">fn</span>bmg</h3>
+<pre class="sig">pub fn bmg(Char) -&gt; Char?</pre><p>UAX #9 <code>Bidi_Mirroring_Glyph</code> from <code>BidiMirroring.txt</code>: returns the mirrored
+glyph for characters with a best-fit mirroring counterpart (such as <code>'(' -&gt; ')'</code>,
+<code>'&lt;' -&gt; '&gt;'</code>, <code>'«' -&gt; '»'</code>), or <code>None</code> when none exists.</p></div>
+<div class="entry" id="bidi-version">
+<h3><span class="kind">fn</span>version</h3>
+<pre class="sig">pub fn version() -&gt; String</pre><p>The version of the Unicode Character Database the BiDi tables come from.</p></div>
+<div class="entry" id="bidi-bidiinfo">
+<h3><span class="kind">type</span>BidiInfo</h3>
+<p>Complete UAX #9 analysis result for a text paragraph.</p>
+<pre class="sig">type BidiInfo</pre>
+<div class="member" id="bidi-bidiinfo-analyze"><pre class="sig">pub fn BidiInfo::analyze(StringView, dir? : ParagraphDirection) -&gt; Self</pre><p>Analyze <code>text</code> with UAX #9 (P1–P3, X1–X10, W1–W7, N0–N2, I1–I2).</p></div>
+<div class="member" id="bidi-bidiinfo-levels"><pre class="sig">pub fn BidiInfo::levels(Self) -&gt; Array[Int32]</pre><p>Resolved UAX #9 embedding level for each code point (<code>0..125</code>, or <code>-1</code> for
+X9-removed explicit formatting characters before L1).</p></div>
+<div class="member" id="bidi-bidiinfo-paragraph_level"><pre class="sig">pub fn BidiInfo::paragraph_level(Self) -&gt; Int32</pre><p>Resolved paragraph base embedding level (<code>0</code> = LTR, <code>1</code> = RTL).</p></div>
+<div class="member" id="bidi-bidiinfo-reorder_line"><pre class="sig">pub fn BidiInfo::reorder_line(Self, start? : Int32, end? : Int32) -&gt; (String, Array[VisualRun])</pre><p>Reorder a line slice <code>[start, end)</code> (in UTF-16 code units; defaults to the
+entire analyzed text) per UAX #9 Rules L1–L4, returning the visually
+ordered string (with L4 bracket mirroring applied to RTL runs) and its
+contiguous <code>VisualRun</code> list.</p></div>
+<div class="member" id="bidi-bidiinfo-visual_indices"><pre class="sig">pub fn BidiInfo::visual_indices(Self) -&gt; (Array[Int32], Array[Int32])</pre><p>Return the L1-adjusted levels and L2 visual character indices for a full
+analyzed paragraph (used by official <code>BidiCharacterTest.txt</code> conformance).</p></div>
+</div>
+<div class="entry" id="bidi-paragraphdirection">
+<h3><span class="kind">enum</span>ParagraphDirection</h3>
+<p>Paragraph base direction for UAX #9 analysis.</p>
+<pre class="sig">pub(all) enum ParagraphDirection {</pre>
+<ul class="variants"><li>AutoLtr</li><li>AutoRtl</li><li>Ltr</li><li>Rtl</li></ul>
+<p>The type implements <code>Show</code>, and derives <code>Compare</code>, <code>Eq</code>, <code>Hash</code>, <code>Debug</code>, <code>FromJson</code>, <code>ToJson</code>.</p>
+</div>
+<div class="entry" id="bidi-visualrun">
+<h3><span class="kind">struct</span>VisualRun</h3>
+<p>A contiguous visual run produced by UAX #9 line reordering (<code>L1</code>–<code>L4</code>),
+carrying UTF-16 logical <code>[start, end)</code> bounds, resolved embedding level,
+and direction flag.</p>
+<pre class="sig">pub(all) struct VisualRun {</pre>
+<ul class="variants"><li>start : Int32</li><li>end : Int32</li><li>level : Int32</li><li>is_rtl : Bool</li></ul>
+<p>The type derives <code>Eq</code>, <code>Debug</code>.</p>
+</div>
+</section>
+<section id="ident-top">
+<div class="band-head"><h2>ident</h2><span class="route">moonbitstack/moonucd/ident</span></div>
+<p>UAX #31 fast identifier and pattern syntax checks (<code>XID_*</code>, <code>ID_*</code>, <code>Pattern_*</code>).</p>
+<div class="entry" id="ident-is_id_continue">
+<h3><span class="kind">fn</span>is_id_continue</h3>
+<pre class="sig">pub fn is_id_continue(Char) -&gt; Bool</pre><p>Whether <code>ch</code> has the UAX #31 <code>ID_Continue</code> property.</p></div>
+<div class="entry" id="ident-is_id_start">
+<h3><span class="kind">fn</span>is_id_start</h3>
+<pre class="sig">pub fn is_id_start(Char) -&gt; Bool</pre><p>Whether <code>ch</code> has the UAX #31 <code>ID_Start</code> property.</p></div>
+<div class="entry" id="ident-is_pattern_syntax">
+<h3><span class="kind">fn</span>is_pattern_syntax</h3>
+<pre class="sig">pub fn is_pattern_syntax(Char) -&gt; Bool</pre><p>Whether <code>ch</code> has the UAX #31 <code>Pattern_Syntax</code> property.</p></div>
+<div class="entry" id="ident-is_pattern_whitespace">
+<h3><span class="kind">fn</span>is_pattern_whitespace</h3>
+<pre class="sig">pub fn is_pattern_whitespace(Char) -&gt; Bool</pre><p>Whether <code>ch</code> has the UAX #31 <code>Pattern_White_Space</code> property.</p></div>
+<div class="entry" id="ident-is_valid_ident">
+<h3><span class="kind">fn</span>is_valid_ident</h3>
+<pre class="sig">pub fn is_valid_ident(StringView, profile? : IdentProfile) -&gt; Bool</pre><p>Validate <code>s</code> as a UAX #31 default identifier under <code>profile</code>:
+- <code>Standard</code>: <code>XID_Start XID_Continue*</code>
+- <code>Medial</code>: <code>XID_Start (XID_Continue | Medial)*</code> with no trailing or
+consecutive medial characters
+- <code>NfkcClosed</code>: <code>Standard</code> and already in <code>NFKC</code> normal form.</p></div>
+<div class="entry" id="ident-is_xid_continue">
+<h3><span class="kind">fn</span>is_xid_continue</h3>
+<pre class="sig">pub fn is_xid_continue(Char) -&gt; Bool</pre><p>Whether <code>ch</code> has the UAX #31 <code>XID_Continue</code> property (closed under NFKC).</p></div>
+<div class="entry" id="ident-is_xid_start">
+<h3><span class="kind">fn</span>is_xid_start</h3>
+<pre class="sig">pub fn is_xid_start(Char) -&gt; Bool</pre><p>Whether <code>ch</code> has the UAX #31 <code>XID_Start</code> property (closed under NFKC).</p></div>
+<div class="entry" id="ident-version">
+<h3><span class="kind">fn</span>version</h3>
+<pre class="sig">pub fn version() -&gt; String</pre><p>The version of the Unicode Character Database the tables come from.</p></div>
+<div class="entry" id="ident-identprofile">
+<h3><span class="kind">enum</span>IdentProfile</h3>
+<p>UAX #31 identifier syntax profile.</p>
+<pre class="sig">pub(all) enum IdentProfile {</pre>
+<ul class="variants"><li>Standard</li><li>Medial</li><li>NfkcClosed</li></ul>
+<p>The type implements <code>Show</code>, and derives <code>Compare</code>, <code>Eq</code>, <code>Hash</code>, <code>Debug</code>, <code>FromJson</code>, <code>ToJson</code>.</p>
+</div>
+</section>
+<section id="security-top">
+<div class="band-head"><h2>security</h2><span class="route">moonbitstack/moonucd/security</span></div>
+<p>UTS #39 confusables skeleton, 6-level restriction checks, and CVE-2021-42574 BiDi Trojan detection.</p>
+<div class="entry" id="security-are_confusable">
+<h3><span class="kind">fn</span>are_confusable</h3>
+<pre class="sig">pub fn are_confusable(StringView, StringView) -&gt; Bool</pre><p>True when <code>a</code> and <code>b</code> have identical UTS #39 visual skeletons (e.g. Latin
+<code>"paypal"</code> and Cyrillic-spoofed <code>"p\u{0430}ypal"</code>).</p></div>
+<div class="entry" id="security-check_mixed_script">
+<h3><span class="kind">fn</span>check_mixed_script</h3>
+<pre class="sig">pub fn check_mixed_script(StringView) -&gt; Bool</pre><p>Compute the UTS #39 §5.1 augmented script sets of <code>s</code> (each character's
+non-Common/Inherited <code>Script_Extensions</code> set) and return whether they have a
+non-empty intersection (i.e. single-script / free of mixed scripts).</p></div>
+<div class="entry" id="security-check_restriction">
+<h3><span class="kind">fn</span>check_restriction</h3>
+<pre class="sig">pub fn check_restriction(StringView, level? : @moonucd.RestrictionLevel) -&gt; Bool</pre><p>Check whether <code>s</code> satisfies the UTS #39 §5.2 <code>RestrictionLevel</code> (default
+<code>ModeratelyRestrictive</code>).</p></div>
+<div class="entry" id="security-check_security">
+<h3><span class="kind">fn</span>check_security</h3>
+<pre class="sig">pub fn check_security(StringView, config? : @moonucd.SecurityConfig, level? : @moonucd.RestrictionLevel, allow_unassigned? : Bool, check_trojan? : Bool, wins? : @moonknob.Wins, clash? : @moonknob.OnClash[@moonucd.SecurityConfig], loc~ : SourceLoc) -&gt; Bool</pre><p>Combined UTS #39 security gate configured through <code>@moonknob.Merge</code>
+(<code>@moonucd.SecurityConfig</code>): checks restriction level and optional
+CVE-2021-42574 BiDi Trojan Source controls.</p></div>
+<div class="entry" id="security-detect_bidi_trojan">
+<h3><span class="kind">fn</span>detect_bidi_trojan</h3>
+<pre class="sig">pub fn detect_bidi_trojan(StringView) -&gt; Array[Int32]</pre><p>Detect CVE-2021-42574 (Trojan Source) unclosed, unmatched, or cross-nested
+bidirectional formatting controls (<code>LRE</code>, <code>RLE</code>, <code>LRO</code>, <code>RLO</code>, <code>PDF</code>, <code>LRI</code>,
+<code>RLI</code>, <code>FSI</code>, <code>PDI</code>) on every line of <code>s</code>.
+
+Returns ascending UTF-16 code-unit offsets of every offending control
+character; an empty array means all directional scopes on every line are
+cleanly balanced.</p></div>
+<div class="entry" id="security-identifier_status">
+<h3><span class="kind">fn</span>identifier_status</h3>
+<pre class="sig">pub fn identifier_status(Char) -&gt; IdentifierStatus</pre><p>UTS #39 <code>Identifier_Status</code> of <code>ch</code>.</p></div>
+<div class="entry" id="security-identifier_type">
+<h3><span class="kind">fn</span>identifier_type</h3>
+<pre class="sig">pub fn identifier_type(Char) -&gt; Array[IdentifierType]</pre><p>UTS #39 <code>Identifier_Type</code> values of <code>ch</code> (a character may carry multiple
+restriction reasons).</p></div>
+<div class="entry" id="security-skeleton">
+<h3><span class="kind">fn</span>skeleton</h3>
+<pre class="sig">pub fn skeleton(StringView) -&gt; String</pre><p>UTS #39 §4 confusable skeleton: <code>NFD(map_confusables(NFD(s)))</code>.
+Two strings with identical skeletons are visually confusable under
+<code>confusables.txt</code>.</p></div>
+<div class="entry" id="security-version">
+<h3><span class="kind">fn</span>version</h3>
+<pre class="sig">pub fn version() -&gt; String</pre><p>The version of the Unicode Security Mechanisms standard the tables come from.</p></div>
+<div class="entry" id="security-identifierstatus">
+<h3><span class="kind">enum</span>IdentifierStatus</h3>
+<p>UTS #39 <code>Identifier_Status</code> (<code>IdentifierStatus.txt</code>).</p>
+<pre class="sig">pub(all) enum IdentifierStatus {</pre>
+<ul class="variants"><li>Allowed</li><li>Restricted</li></ul>
+<p>The type implements <code>Show</code>, and derives <code>Compare</code>, <code>Eq</code>, <code>Hash</code>, <code>Debug</code>, <code>FromJson</code>, <code>ToJson</code>.</p>
+</div>
+<div class="entry" id="security-identifiertype">
+<h3><span class="kind">enum</span>IdentifierType</h3>
+<p>UTS #39 <code>Identifier_Type</code> (<code>IdentifierType.txt</code>).</p>
+<pre class="sig">pub(all) enum IdentifierType {</pre>
+<ul class="variants"><li>NotCharacter</li><li>Deprecated</li><li>DefaultIgnorable</li><li>NotNfkc</li><li>NotXid</li><li>Exclusion</li><li>Obsolete</li><li>Technical</li><li>UncommonUse</li><li>LimitedUse</li><li>Inclusion</li><li>Recommended</li></ul>
+<p>The type implements <code>Show</code>, and derives <code>Compare</code>, <code>Eq</code>, <code>Hash</code>, <code>Debug</code>, <code>FromJson</code>, <code>ToJson</code>.</p>
+</div>
+<div class="entry" id="security-restrictionlevel">
+<h3><span class="kind">type</span>RestrictionLevel</h3>
+
+<pre class="sig">pub using @moonucd {type RestrictionLevel}</pre>
+</div>
+</section>
+<section id="collate-top">
+<div class="band-head"><h2>collate</h2><span class="route">moonbitstack/moonucd/collate</span></div>
+<p>UTS #10 UCA DUCET binary-comparable <code>sort_key</code>, <code>compare_uca</code>, <code>u-kn</code> numeric sort, open <code>Tailoring</code> and <code>uca_find</code>.</p>
+<div class="entry" id="collate-compare_uca">
+<h3><span class="kind">fn</span>compare_uca</h3>
+<pre class="sig">pub fn compare_uca(StringView, StringView, config? : @moonucd.CollateConfig, strength? : @moonucd.CollateStrength, alternate? : @moonucd.AlternateHandling, numeric? : Bool, backwards? : Bool, tailoring? : &amp;Tailoring, wins? : @moonknob.Wins, clash? : @moonknob.OnClash[@moonucd.CollateConfig], loc~ : SourceLoc) -&gt; Int32</pre><p>Compare two strings under the UTS #10 Unicode Collation Algorithm,
+returning <code>-1</code>, <code>0</code>, or <code>1</code>, guaranteed equal to
+<code>Bytes::lexical_compare(sort_key(a), sort_key(b))</code>.</p></div>
+<div class="entry" id="collate-sort_key">
+<h3><span class="kind">fn</span>sort_key</h3>
+<pre class="sig">pub fn sort_key(StringView, config? : @moonucd.CollateConfig, strength? : @moonucd.CollateStrength, alternate? : @moonucd.AlternateHandling, numeric? : Bool, backwards? : Bool, tailoring? : &amp;Tailoring, wins? : @moonknob.Wins, clash? : @moonknob.OnClash[@moonucd.CollateConfig], loc~ : SourceLoc) -&gt; Bytes</pre><p>Produce a binary-comparable UTS #10 UCA sort key for <code>s</code> under <code>@moonknob</code>
+<code>CollateConfig</code> and optional open <code>Tailoring</code>.
+
+Invariant: <code>Bytes::lexical_compare(sort_key(a), sort_key(b)) == compare_uca(a, b)</code>.</p></div>
+<div class="entry" id="collate-uca_find">
+<h3><span class="kind">fn</span>uca_find</h3>
+<pre class="sig">pub fn uca_find(StringView, StringView, config? : @moonucd.CollateConfig, strength? : @moonucd.CollateStrength, alternate? : @moonucd.AlternateHandling, numeric? : Bool, backwards? : Bool, tailoring? : &amp;Tailoring, wins? : @moonknob.Wins, clash? : @moonknob.OnClash[@moonucd.CollateConfig], loc~ : SourceLoc) -&gt; (Int32, Int32)?</pre><p>UTS #10 §8 collation-aware substring search: finds the first extended
+grapheme-cluster-aligned span <code>(start, end)</code> (in UTF-16 code units) inside
+<code>haystack</code> whose UCA sort key equals <code>needle</code>'s sort key under the given
+strength and options (e.g. <code>strength=Primary</code> for accent- and
+case-insensitive search such as finding <code>"cafe"</code> in <code>"Hello Café"</code>).</p></div>
+<div class="entry" id="collate-version">
+<h3><span class="kind">fn</span>version</h3>
+<pre class="sig">pub fn version() -&gt; String</pre><p>The version of the Unicode Collation Algorithm (DUCET) tables.</p></div>
+<div class="entry" id="collate-collationelement">
+<h3><span class="kind">struct</span>CollationElement</h3>
+<p>A single UTS #10 collation element <code>[l1.l2.l3]</code> with its variable flag.</p>
+<pre class="sig">pub(all) struct CollationElement {</pre>
+<ul class="variants"><li>l1 : Int32</li><li>l2 : Int32</li><li>l3 : Int32</li><li>variable : Bool</li></ul>
+<p>The type derives <code>Eq</code>, <code>Debug</code>.</p>
+</div>
+<div class="entry" id="collate-alternatehandling">
+<h3><span class="kind">type</span>AlternateHandling</h3>
+
+<pre class="sig">pub using @moonucd {type AlternateHandling}</pre>
+</div>
+<div class="entry" id="collate-collatestrength">
+<h3><span class="kind">type</span>CollateStrength</h3>
+
+<pre class="sig">pub using @moonucd {type CollateStrength}</pre>
+</div>
+<div class="entry" id="collate-tailoring">
+<h3><span class="kind">trait</span>Tailoring</h3>
+<p>Open tailoring contract for language-specific UCA ordering (e.g., Nordic
+letters, Spanish <code>ch</code>/<code>ll</code>, Chinese pinyin/stroke weights).</p>
+<pre class="sig">pub(open) trait Tailoring {</pre>
+<ul class="variants"><li>fn tailor_ces(Self, Char, Array[CollationElement]) -&gt; Array[CollationElement] = _</li></ul>
 </div>
 </section>
   </article>

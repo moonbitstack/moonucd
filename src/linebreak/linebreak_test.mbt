@@ -72,3 +72,91 @@ test "property" {
 test "the vectors hold every case the official file has" {
   assert_eq(lb_bounds.length() - 1, lb_case_count)
 }
+
+///|
+priv struct NoHyphenBreak {}
+
+///|
+impl @linebreak.Tailoring for NoHyphenBreak with fn allow_break(
+  _,
+  left,
+  _,
+  _,
+  _,
+  base,
+) {
+  if left == '-' {
+    false
+  } else {
+    base
+  }
+}
+
+///|
+test "breaks_iter, CSS LineBreakStyle Strict vs Loose, break_all, keep_all and Tailoring" {
+  let s = "one two\nthree"
+  assert_eq(@linebreak.breaks_iter(s).collect(), @linebreak.breaks(s))
+  // Japanese small kana 'っ' (U+3063, CJ): Strict forbids breaking before it, Loose allows it.
+  let jp = "きっと"
+  let strict_b = @linebreak.breaks_with(jp, style=Strict)
+  let loose_b = @linebreak.breaks_with(jp, style=Loose)
+  assert_true(!strict_b.iter().any(p => p.0 == 1))
+  assert_true(loose_b.iter().any(p => p.0 == 1))
+  // break_all allows breaking between ASCII letters; keep_all suppresses CJK breaks.
+  assert_true(@linebreak.breaks_with("abc", break_all=true).length() == 2)
+  assert_eq(@linebreak.breaks_with("中文測試", keep_all=true).length(), 0)
+  // Open Tailoring contract suppresses break after '-'.
+  let t : &@linebreak.Tailoring = NoHyphenBreak::{ }
+  assert_eq(@linebreak.breaks_with("foo-bar", tailoring=t).length(), 0)
+  assert_eq(@linebreak.breaks("foo-bar").length(), 1)
+}
+
+///|
+test "LineBreakStream matches breaks(s) bit-identically under arbitrary 1..7 chunk splits" {
+  let samples = [
+    "", "a", "The quick 中文 fox jumps over 1,234.56 (foo-bar)!\r\nSecond line\u{2028}Third.",
+    "🇨🇳🇯🇵🇺🇸 Hello — world… \"quote\" א-ב",
+  ]
+  let splits = [[1], [2], [3], [5], [7], [1, 4, 2, 7, 1, 3]]
+  for s in samples {
+    let want = @linebreak.breaks(s)
+    let want_offs = want.map(p => p.0)
+    let cps : Array[Int32] = []
+    let offs : Array[Int32] = []
+    let mut off = 0
+    for ch in s {
+      cps.push(ch.to_int())
+      offs.push(off)
+      off += ch.utf16_len()
+    }
+    offs.push(off)
+    for chunk_sizes in splits {
+      let st = @linebreak.LineBreakStream::new()
+      let got : Array[(Int32, Bool)] = []
+      let mut i = 0
+      let mut ci = 0
+      while i < cps.length() {
+        let step = chunk_sizes[ci % chunk_sizes.length()]
+        ci += 1
+        let end_i = if i + step < cps.length() {
+          i + step
+        } else {
+          cps.length()
+        }
+        let chunk = s.exact_view(start=offs[i], end=offs[end_i])
+        for p in st.feed_breaks(chunk, eof=end_i == cps.length()) {
+          got.push(p)
+        }
+        i = end_i
+      }
+      if cps.length() == 0 {
+        for p in st.feed_breaks("", eof=true) {
+          got.push(p)
+        }
+      }
+      assert_eq(got, want)
+      st.reset()
+      assert_eq(st.feed(s, eof=true), want_offs)
+    }
+  }
+}

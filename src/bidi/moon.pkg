@@ -1,0 +1,10 @@
+import {
+  "moonbitstack/moonucd",
+  "moonbitstack/moonucd/trie",
+}
+
+import {
+  "moonbitstack/moonucd",
+  "moonbitstack/moonucd/bidi",
+  "moonbitstack/moonucd/trie",
+} for "test"

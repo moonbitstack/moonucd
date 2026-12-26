@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Write src/block/tables.mbt and the test vectors from the UCD.
+"""Write src/block/data.g.mbt and the test vectors from the UCD.
 
 Blocks.txt names every block of the code space; `block` reads it, and
 `range` reads it backwards, by name, the loose way of UAX #44 (LM3).
@@ -8,6 +8,7 @@ Blocks.txt names every block of the code space; `block` reads it, and
 """
 
 import argparse
+import bisect
 import sys
 
 sys.path.insert(0, str(__import__("pathlib").Path(__file__).resolve().parent))
@@ -36,13 +37,16 @@ def main():
     for f in ucd.records(text):
         a, b = ucd.span(f[0])
         blocks.append((a, b, f[1]))
-
-    # Blocks.txt is sorted by code point, but sort defensively so the binary
-    # search can rely on it.
     blocks.sort(key=lambda x: x[0])
 
+    # CodePointTrie maps cp -> block_idx + 1 (0 = no block).
+    values = {}
+    for i, (a, b, _) in enumerate(blocks):
+        for cp in range(a, b + 1):
+            values[cp] = i + 1
+
     pairs_by_key = {}
-    for i, (a, b, name) in enumerate(blocks):
+    for i, (_, _, name) in enumerate(blocks):
         key = loose_key(name)
         if key in pairs_by_key:
             sys.exit(f"two blocks share the loose key {key!r}")
@@ -57,36 +61,52 @@ def main():
             pairs_by_key.setdefault(loose_key(alias), target)
     pairs_by_key = sorted(pairs_by_key.items())
 
+    trie_code, trie_bytes = ucd.mbt_trie("block", values, default=0, width=2)
+    name_offs, name_entries = ucd.encode_prefix_lexicon([n for _, _, n in blocks], block_size=16)
+    key_offs, key_entries = ucd.encode_prefix_lexicon([k for k, _ in pairs_by_key], block_size=16)
+
     lines = ucd.header("gen_block.py", version) + [
         "",
         "///|",
         f'let ucd_version : String = "{version}"',
         "",
-        "///|",
-        "/// Every block, in code point order.",
-        ucd.mbt_ints("block_starts", [a for a, _, _ in blocks]),
+        trie_code,
         "",
         "///|",
-        ucd.mbt_ints("block_ends", [b for _, b, _ in blocks]),
+        "/// Start and end code points of each block, 3-byte LE.",
+        ucd.mbt_bytes("block_starts", ucd.pack_u24_le([a for a, _, _ in blocks])),
         "",
         "///|",
-        ucd.mbt_strings("block_names", [name for _, _, name in blocks]),
+        ucd.mbt_bytes("block_ends", ucd.pack_u24_le([b for _, b, _ in blocks])),
         "",
         "///|",
-        "/// Every loose key (UAX #44 LM3) with the block it names, sorted by",
-        "/// key so `range` can binary search it.",
-        ucd.mbt_strings("loose_keys", [k for k, _ in pairs_by_key]),
+        "/// Block names in front-coded prefix lexicon.",
+        ucd.mbt_bytes("block_name_offs", name_offs),
         "",
         "///|",
-        ucd.mbt_ints("loose_values", [v for _, v in pairs_by_key]),
+        ucd.mbt_bytes("block_name_entries", name_entries),
+        "",
+        "///|",
+        f"let block_name_lex : @trie.PrefixLexicon = @trie.PrefixLexicon::new(block_name_offs, block_name_entries, 16, {len(blocks)})",
+        "",
+        "///|",
+        "/// Sorted LM3 loose keys in front-coded prefix lexicon + 2-byte LE block indices.",
+        ucd.mbt_bytes("loose_key_offs", key_offs),
+        "",
+        "///|",
+        ucd.mbt_bytes("loose_key_entries", key_entries),
+        "",
+        "///|",
+        f"let loose_key_lex : @trie.PrefixLexicon = @trie.PrefixLexicon::new(loose_key_offs, loose_key_entries, 16, {len(pairs_by_key)})",
+        "",
+        "///|",
+        ucd.mbt_bytes("loose_values", ucd.pack_u16_le([v for _, v in pairs_by_key])),
         "",
     ]
-    ucd.write(SRC / "tables.mbt", lines)
-    print(f"  {len(blocks)} blocks")
+    ucd.write(SRC / "data.g.mbt", lines)
+    print(f"  {len(blocks)} blocks, trie={trie_bytes} bytes")
 
     # ---- test vectors -------------------------------------------------
-    import bisect
-
     def fnv(seq):
         h = 0x811C9DC5
         for x in seq:

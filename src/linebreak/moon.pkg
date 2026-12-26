@@ -1,3 +1,9 @@
 import {
+  "moonbitstack/moonknob",
+  "moonbitstack/moonucd",
+  "moonbitstack/moonucd/trie",
+}
+
+import {
   "moonbitstack/moonucd/linebreak",
 } for "test"

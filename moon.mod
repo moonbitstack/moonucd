@@ -1,6 +1,10 @@
 name = "moonbitstack/moonucd"
 
-version = "0.3.0"
+version = "0.4.0"
+
+import {
+  "moonbitstack/moonknob@0.5.0",
+}
 
 readme = "README.md"
 
@@ -12,6 +16,8 @@ keywords = [
   "unicode",
   "ucd",
   "unicode-character-database",
+  "codepointtrie",
+  "trie",
   "normalization",
   "nfc",
   "nfd",
@@ -22,9 +28,15 @@ keywords = [
   "word-break",
   "sentence-break",
   "line-break",
+  "uax9",
   "uax14",
   "uax15",
   "uax29",
+  "uax31",
+  "uax44",
+  "uts10",
+  "uts39",
+  "uts51",
   "east-asian-width",
   "terminal-width",
   "wcwidth",
@@ -33,6 +45,13 @@ keywords = [
   "character-category",
   "binary-property",
   "bidi",
+  "identifier",
+  "confusables",
+  "security",
+  "trojan-source",
+  "collation",
+  "uca",
+  "ducet",
   "case-mapping",
   "case-folding",
   "uppercase",
@@ -41,7 +60,6 @@ keywords = [
   "script",
   "block",
   "age",
-  "uax44",
   "emoji",
   "icu4x",
   "unicodedata",

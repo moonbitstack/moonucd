@@ -3,8 +3,6 @@
 // Test vectors only; not part of the package.
 
 ///|
-/// Every category and property in the order the enum declares them, the
-/// order the range digests were taken in.
 let category_ranges_order : FixedArray[@moonucd.Category] = [
   Lu,
   Ll,
@@ -93,25 +91,18 @@ let property_ranges_order : FixedArray[@moonucd.Property] = [
 ]
 
 ///|
-/// FNV-1a over the ranges of every category, in the order the enum
-/// declares them, each range as its start and then its end.
 let category_ranges_digest : UInt32 = 1442885697
 
 ///|
-/// The same over every property, in the order the enum declares them.
 let property_ranges_digest : UInt32 = 3340485842
 
 ///|
-/// The simple folding of every code point that is not a surrogate.
 let simple_fold_digest : UInt32 = 118593716
 
 ///|
-/// Each code point's fold class as its length and then its members, so a
-/// class that is short of one member changes the digest.
 let fold_orbit_digest : UInt32 = 1500925176
 
 ///|
-/// Every C and S entry of CaseFolding.txt, ascending by code point.
 let simple_fold_from : FixedArray[Int32] = [
   65, 66, 67, 68, 69, 70, 71, 72, 73, 74, 75, 76, 77, 78, 79, 80, 81, 82, 83, 84,
   85, 86, 87, 88, 89, 90, 181, 192, 193, 194, 195, 196, 197, 198, 199, 200, 201,
@@ -348,27 +339,18 @@ let simple_fold_to : FixedArray[Int32] = [
 ]
 
 ///|
-/// FNV-1a over the simple upper mapping of every code point that is
-/// not a surrogate.
 let simple_upper_digest : UInt32 = 2573343127
 
 ///|
-/// FNV-1a over the simple lower mapping of every code point that is
-/// not a surrogate.
 let simple_lower_digest : UInt32 = 2817570536
 
 ///|
-/// FNV-1a over the simple title mapping of every code point that is
-/// not a surrogate.
 let simple_title_digest : UInt32 = 1592242143
 
 ///|
-/// How many code points carry a numeric value.
 let numeric_value_count : Int32 = 2023
 
 ///|
-/// The numeric values a table is most likely to lose: a sample across the
-/// code space, every fraction, and every value of a thousand or more.
 let numeric_value_probes : Array[(Int32, Double)] = [
   (48, 0.0),
   (188, 0.25),

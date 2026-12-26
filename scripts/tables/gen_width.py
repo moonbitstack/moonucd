@@ -1,10 +1,5 @@
 #!/usr/bin/env python3
-"""Write src/width/tables.mbt and test vectors from wcwidth 0.2.14 and the UCD.
-
-`moonucd/width` answers the terminal-cell width questions. `east_asian_width`
-is the UCD `ea` property, checked against CPython's unicodedata. `width` is
-Markus Kuhn's wcwidth as shipped by wcwidth 0.2.14 — its latest table is the
-Unicode 17.0.0 one — and `text_width` is wcswidth from the same source.
+"""Write src/width/data.g.mbt and test vectors from wcwidth 0.2.14 and UCD 17.0.0.
 
     python scripts/tables/gen_width.py
 """
@@ -25,12 +20,7 @@ ROOT = ucd.ROOT
 SRC = ROOT / "src" / "width"
 VERSION = "17.0.0"
 
-# East Asian Width property codes (UCD `ea`); 'N' IS stored because
-# EastAsianWidth.txt nests 'N' exceptions inside broader ranges, and the lookup
-# must pick the innermost (last) matching range.
 EAW_CODE = {"A": 0, "F": 1, "H": 2, "N": 3, "Na": 4, "W": 5}
-# The letter a digest folds.
-EAW_DIGEST = {"A": 0, "F": 1, "H": 2, "N": 3, "Na": 4, "W": 5}
 
 
 def main():
@@ -38,75 +28,74 @@ def main():
     parser.add_argument("--version", default=VERSION)
     version = parser.parse_args().version
 
-    # ---- width tables straight from wcwidth 0.2.14 (latest == 17.0.0) ----
-    zero = ZERO_WIDTH[version]   # list of (start, end)
+    zero = ZERO_WIDTH[version]
     wide = WIDE_EASTASIAN[version]
     vs16 = VS16_NARROW_TO_WIDE["9.0.0"]
 
-    # ---- east_asian_width from EastAsianWidth.txt (complete, 'N' included) ----
-    text = ucd.fetch(version, "EastAsianWidth.txt")
-    eaw = []  # (start, end, code) for every range the file lists
-    for f in ucd.records(text):
+    zero_set = set()
+    for a, b in zero:
+        for cp in range(a, b + 1):
+            zero_set.add(cp)
+    wide_set = set()
+    for a, b in wide:
+        for cp in range(a, b + 1):
+            wide_set.add(cp)
+    vs16_set = set()
+    for a, b in vs16:
+        for cp in range(a, b + 1):
+            vs16_set.add(cp)
+
+    # East Asian Width (last matching range wins when 'N' nests inside broader ranges).
+    eaw_map = {}
+    for f in ucd.records(ucd.fetch(version, "EastAsianWidth.txt")):
         a, b = ucd.span(f[0])
-        prop = f[1]
-        eaw.append((a, b, EAW_CODE[prop]))
-    eaw.sort(key=lambda x: x[0])
+        code = EAW_CODE[f[1]]
+        for cp in range(a, b + 1):
+            eaw_map[cp] = code
+
+    # Pack into 1 byte per code point:
+    #   bits 0..2: eaw (0=A, 1=F, 2=H, 3=N, 4=Na, 5=W)
+    #   bits 3..4: wcwidth kind (0=1 cell, 1=0 cells, 2=2 cells, 3=-1 control)
+    #   bit 5:     vs16 narrow-to-wide
+    # Default byte for Neutral + width 1 = 3.
+    packed = {}
+    for cp in range(0x110000):
+        e = eaw_map.get(cp, 3)
+        if (cp != 0 and cp < 32) or (0x7F <= cp < 0xA0):
+            wk = 3
+        elif cp in zero_set:
+            wk = 1
+        elif cp in wide_set:
+            wk = 2
+        else:
+            wk = 0
+        v = e | (wk << 3) | ((1 << 5) if cp in vs16_set else 0)
+        if v != 3:
+            packed[cp] = v
+
+    trie_code, trie_bytes = ucd.mbt_trie("width", packed, default=3, width=1)
 
     lines = ucd.header("gen_width.py", version) + [
         "",
         "///|",
         f'let ucd_version : String = "{version}"',
         "",
-        "///|",
-        "/// wcwidth 0.2.14 zero-width ranges (Unicode 17.0.0): every code point",
-        "/// here takes no terminal cell.",
-        ucd.mbt_ints("zero_starts", [a for a, _ in zero]),
-        "",
-        "///|",
-        ucd.mbt_ints("zero_ends", [b for _, b in zero]),
-        "",
-        "///|",
-        "/// wcwidth 0.2.14 wide (Fullwidth/Wide) ranges: a hit adds one cell.",
-        ucd.mbt_ints("wide_starts", [a for a, _ in wide]),
-        "",
-        "///|",
-        ucd.mbt_ints("wide_ends", [b for _, b in wide]),
-        "",
-        "///|",
-        "/// wcwidth 0.2.14 VS16 (U+FE0F) narrow-to-wide ranges (9.0.0), used by",
-        "/// text_width to widen an Emoji that gained a presentation form.",
-        ucd.mbt_ints("vs16_starts", [a for a, _ in vs16]),
-        "",
-        "///|",
-        ucd.mbt_ints("vs16_ends", [b for _, b in vs16]),
-        "",
-        "///|",
-        "/// East Asian Width ranges from EastAsianWidth.txt, every range the",
-        "/// file lists (including 'N', which nests inside broader ranges).",
-        "/// Codes: A=0 F=1 H=2 N=3 Na=4 W=5.",
-        ucd.mbt_ints("eaw_starts", [a for a, _, _ in eaw]),
-        "",
-        "///|",
-        ucd.mbt_ints("eaw_ends", [b for _, b, _ in eaw]),
-        "",
-        "///|",
-        ucd.mbt_ints("eaw_codes", [c for _, _, c in eaw]),
+        trie_code,
         "",
     ]
-    ucd.write(SRC / "tables.mbt", lines)
-    print(f"  zero={len(zero)} wide={len(wide)} vs16={len(vs16)} eaw={len(eaw)}")
+    ucd.write(SRC / "data.g.mbt", lines)
+    print(f"  width+eaw+vs16 trie={trie_bytes} bytes")
 
-    # ---- conformance digests -------------------------------------------
+    # ---- conformance digests ----
     width_digest = 0x811C9DC5
     eaw_digest = 0x811C9DC5
     for cp in range(0x110000):
         w = wcw.wcwidth(chr(cp))
         width_digest = ((width_digest ^ (w & 0xFFFFFFFF)) * 0x01000193) & 0xFFFFFFFF
         eaw_digest = (
-            (eaw_digest ^ EAW_DIGEST[ud.east_asian_width(chr(cp))]) * 0x01000193
+            (eaw_digest ^ EAW_CODE[ud.east_asian_width(chr(cp))]) * 0x01000193
         ) & 0xFFFFFFFF
 
-    # text_width probes: strings wcswidth must agree with, measured now.
     probes = [
         "",
         "A",
@@ -141,15 +130,12 @@ def main():
         f"let eaw_digest : UInt32 = {eaw_digest}",
         "",
         "///|",
-        "/// Strings text_width is checked against, in order, paired with the",
-        "/// width wcswidth gives them (see text_width_expect).",
         "let text_width_probes : Array[String] = [",
         *[f"  {ucd.quote(p)}," for p in probes],
         "]",
         "",
         "///|",
-        "/// The widths wcswidth assigns the probe strings above.",
-        "let text_width_expect : Array[Int] = [",
+        "let text_width_expect : Array[Int32] = [",
         *[f"  {e}," for e in probe_expect],
         "]",
         "",

@@ -1,0 +1,41 @@
+// Generated file, DON'T EDIT IT
+package "moonbitstack/moonucd/collate"
+
+import {
+  "moonbitlang/core/debug",
+  "moonbitstack/moonknob",
+  "moonbitstack/moonucd",
+}
+
+// Values
+#callsite(autofill(loc))
+pub fn compare_uca(StringView, StringView, config? : @moonucd.CollateConfig, strength? : @moonucd.CollateStrength, alternate? : @moonucd.AlternateHandling, numeric? : Bool, backwards? : Bool, tailoring? : &Tailoring, wins? : @moonknob.Wins, clash? : @moonknob.OnClash[@moonucd.CollateConfig], loc~ : SourceLoc) -> Int32
+
+#callsite(autofill(loc))
+pub fn sort_key(StringView, config? : @moonucd.CollateConfig, strength? : @moonucd.CollateStrength, alternate? : @moonucd.AlternateHandling, numeric? : Bool, backwards? : Bool, tailoring? : &Tailoring, wins? : @moonknob.Wins, clash? : @moonknob.OnClash[@moonucd.CollateConfig], loc~ : SourceLoc) -> Bytes
+
+#callsite(autofill(loc))
+pub fn uca_find(StringView, StringView, config? : @moonucd.CollateConfig, strength? : @moonucd.CollateStrength, alternate? : @moonucd.AlternateHandling, numeric? : Bool, backwards? : Bool, tailoring? : &Tailoring, wins? : @moonknob.Wins, clash? : @moonknob.OnClash[@moonucd.CollateConfig], loc~ : SourceLoc) -> (Int32, Int32)?
+
+pub fn version() -> String
+
+// Errors
+
+// Types and methods
+#derive(Eq, @debug.Debug)
+pub(all) struct CollationElement {
+  l1 : Int32
+  l2 : Int32
+  l3 : Int32
+  variable : Bool
+}
+
+// Type aliases
+pub using @moonucd {type AlternateHandling}
+
+pub using @moonucd {type CollateStrength}
+
+// Traits
+pub(open) trait Tailoring {
+  fn tailor_ces(Self, Char, Array[CollationElement]) -> Array[CollationElement] = _
+}

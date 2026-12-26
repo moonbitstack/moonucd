@@ -1,0 +1,39 @@
+// Generated file, DON'T EDIT IT
+package "moonbitstack/moonucd/ident"
+
+import {
+  "moonbitlang/core/debug",
+  "moonbitlang/core/json",
+}
+
+// Values
+pub fn is_id_continue(Char) -> Bool
+
+pub fn is_id_start(Char) -> Bool
+
+pub fn is_pattern_syntax(Char) -> Bool
+
+pub fn is_pattern_whitespace(Char) -> Bool
+
+pub fn is_valid_ident(StringView, profile? : IdentProfile) -> Bool
+
+pub fn is_xid_continue(Char) -> Bool
+
+pub fn is_xid_start(Char) -> Bool
+
+pub fn version() -> String
+
+// Errors
+
+// Types and methods
+#derive(Compare, Eq, Hash, @debug.Debug, @json.FromJson, @json.ToJson)
+pub(all) enum IdentProfile {
+  Standard
+  Medial
+  NfkcClosed
+}
+pub impl Show for IdentProfile
+
+// Type aliases
+
+// Traits

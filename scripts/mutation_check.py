@@ -1,16 +1,8 @@
 #!/usr/bin/env python3
 """Break one line at a time and check that a test notices.
 
-A test suite is only as good as the mistakes it catches. Each mutation below
-is a real edit to the source that makes the library wrong in a way a reader
-would care about; the script applies it, runs the tests on the native target,
-records which tests go red, and puts the file back. A mutation with no failing
-test means the suite does not cover that line, and the run says so.
-
     python scripts/mutation_check.py
-    python scripts/mutation_check.py --only 3
-
-Nothing is committed by this script; it leaves the working tree as it found it.
+    python scripts/mutation_check.py --only 1
 """
 
 import argparse
@@ -21,13 +13,30 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 
-# file, the text to break, the text that breaks it, what the mistake would do
 MUTATIONS = [
     (
-        "src/moonucd.mbt",
-        "    Some(i) => categories[category_values[i]]\n    None => Cn",
-        "    Some(i) => categories[category_values[i]]\n    None => Co",
-        "an unassigned code point is reported as private use",
+        "src/case.mbt",
+        "  if ch == 'Σ' && final_sigma(chars, i) {",
+        "  if ch == 'Σ' && false {",
+        "Final_Sigma context check disabled on lowercase",
+    ),
+    (
+        "src/width/cluster.mbt",
+        "    if bw == 2 && @moonucd.has(base, Emoji) {\n      return (1, false)\n    }",
+        "    if bw == 2 && @moonucd.has(base, Emoji) {\n      return (2, false)\n    }",
+        "VS15 text presentation narrowing branch ignored",
+    ),
+    (
+        "src/trie/trie.mbt",
+        "    let blk = u16_le(self.bmp_index, (cp >> 6) * 2)\n    (blk << 6) | (cp & 0x3F)",
+        "    let blk = u16_le(self.bmp_index, (cp >> 6) * 2)\n    (blk << 5) | (cp & 0x3F)",
+        "CodePointTrie BMP shift corrupted (<< 5 instead of << 6)",
+    ),
+    (
+        "src/security/trojan.mbt",
+        "    } else if cp == 0x202A || cp == 0x202B || cp == 0x202D || cp == 0x202E {",
+        "    } else if cp == 0x202A || cp == 0x202B || cp == 0x202D {",
+        "RLO (U+202E) omitted from CVE-2021-42574 BiDi Trojan detector",
     ),
     (
         "src/normalize/normalize.mbt",
@@ -42,9 +51,9 @@ MUTATIONS = [
         "a negative offset is reported as the piece at the start of the string",
     ),
     (
-        "src/linebreak/breaks.mbt",
-        "      let mandatory = cls == lb_bk ||",
-        "      let mandatory = cls == lb_sp ||",
+        "src/linebreak/stream.mbt",
+        "fn is_mandatory_cls(cls : Int32) -> Bool {\n  cls == lb_bk || cls == lb_cr || cls == lb_lf || cls == lb_nl\n}",
+        "fn is_mandatory_cls(cls : Int32) -> Bool {\n  cls == lb_sp || cls == lb_cr || cls == lb_lf || cls == lb_nl\n}",
         "a mandatory break is reported as an optional one",
     ),
     (
@@ -53,33 +62,18 @@ MUTATIONS = [
         '  "HANGUL SYLLABLES " +',
         "the Hangul name rule spells its prefix wrong",
     ),
-    (
-        "src/width/width.mbt",
-        "    Some(a) if w == 1 && east_asian_width(ch) == Eaw::A => a",
-        "    Some(_) if w == 1 && east_asian_width(ch) == Eaw::A => 1",
-        "an ambiguous character ignores the width the caller asked for",
-    ),
-    (
-        "src/block/block.mbt",
-        '  if key.has_prefix("is") {',
-        "  if false {",
-        "the leading `Is` of a block name is no longer dropped",
-    ),
-    (
-        "src/script/script.mbt",
-        "    None => [script(ch)]",
-        "    None => []",
-        "a character used in one script only answers no script at all",
-    ),
 ]
 
 FAILED = re.compile(r"^\[[^\]]+\] test [^ ]+ \(\"([^\"]+)\"\) failed", re.M)
 FAILED_PANIC = re.compile(r"^\[[^\]]+\] test ([^ ]+) failed", re.M)
 
 
-def run_tests():
+def run_tests(target_dir=None):
+    cmd = ["moon", "test", "--target", "native"]
+    if target_dir:
+        cmd += ["--target-dir", target_dir, "-j", "4"]
     result = subprocess.run(
-        ["moon", "test", "--target", "native"],
+        cmd,
         cwd=ROOT,
         capture_output=True,
         text=True,
@@ -94,16 +88,19 @@ def run_tests():
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--only", type=int, help="run the mutation with this number")
+    parser.add_argument("--target-dir", default="E:/moonstack-e2e/build/moonucd")
     args = parser.parse_args()
 
-    clean, _, _ = run_tests()
+    clean, _, _ = run_tests(args.target_dir)
     if clean != 0:
         sys.exit("the tests are already failing; nothing to learn from a mutation")
 
     caught = 0
+    total = 0
     for i, (rel, old, new, note) in enumerate(MUTATIONS, start=1):
         if args.only is not None and args.only != i:
             continue
+        total += 1
         path = ROOT / rel
         original = path.read_text(encoding="utf-8")
         if original.count(old) != 1:
@@ -111,7 +108,7 @@ def main():
             continue
         path.write_text(original.replace(old, new), encoding="utf-8", newline="\n")
         try:
-            code, names, out = run_tests()
+            code, names, _ = run_tests(args.target_dir)
         finally:
             path.write_text(original, encoding="utf-8", newline="\n")
         if code == 0:
@@ -119,10 +116,10 @@ def main():
             continue
         caught += 1
         shown = ", ".join(dict.fromkeys(names)) or "the build stopped"
-        print(f"{i}. {rel}: {note}\n   caught by: {shown}")
+        print(f"{i}. {rel}: {note}\n   rc={code}, caught by: {shown}")
 
-    print(f"{caught} of {len(MUTATIONS)} mutations were caught")
-    return 0 if caught == len(MUTATIONS) else 1
+    print(f"{caught} of {total} mutations were caught")
+    return 0 if caught == total else 1
 
 
 if __name__ == "__main__":

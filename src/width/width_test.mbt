@@ -99,3 +99,42 @@ test "ambiguous characters take the width asked for" {
   assert_eq(@width.text_width("α中", ambiguous=2), 4)
   assert_eq(@width.text_width("α中"), 3)
 }
+
+///|
+test "cluster-aware text_width handles VS15/VS16, flags, skin-tone, tag subflags and ZWJ" {
+  // VS16 widens to 2; VS15 narrows emoji presentation back to 1.
+  assert_eq(@width.text_width("\u{2764}\u{FE0F}"), 2)
+  assert_eq(@width.text_width("\u{2764}\u{FE0E}"), 1)
+  assert_eq(@width.text_width("\u{231A}\u{FE0E}"), 1)
+  assert_eq(@width.text_width("\u{231A}\u{FE0F}"), 2)
+  // Regional indicator flag, skin-tone modifier, keycap, tag subflag, ZWJ family.
+  assert_eq(@width.text_width("🇨🇳"), 2)
+  assert_eq(@width.text_width("👋🏽"), 2)
+  assert_eq(@width.text_width("1\u{FE0F}\u{20E3}"), 2)
+  assert_eq(
+    @width.text_width(
+      "\u{1F3F4}\u{E0067}\u{E0062}\u{E0065}\u{E006E}\u{E0067}\u{E007F}",
+    ),
+    2,
+  )
+  assert_eq(@width.text_width("👨‍👩‍👧‍👦"), 2)
+}
+
+///|
+test "text_width_with supports WidthConfig, strip_ansi and tab_width via moonknob" {
+  let colored = "\u{001B}[31;1mHello 世界\u{001B}[0m"
+  assert_eq(@width.text_width_with(colored, strip_ansi=true), 10)
+  assert_eq(@width.text_width_with(colored, strip_ansi=false), -1)
+  assert_eq(@width.text_width_with("a\tb", tab_width=8), 9)
+  let cfg : @moonucd.WidthConfig = {
+    ambiguous: 2,
+    strip_ansi: true,
+    tab_width: 4,
+  }
+  assert_eq(@width.text_width_with(colored, config=cfg), 10)
+  assert_eq(@width.text_width_with("α", config=cfg, ambiguous=1), 1)
+  assert_eq(
+    @width.text_width_with("α", config=cfg, ambiguous=1, wins=@moonknob.Base),
+    2,
+  )
+}

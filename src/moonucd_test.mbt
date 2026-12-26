@@ -298,3 +298,108 @@ test "a numeric value exactly when a numeric type, and no value without one" {
   }
   assert_eq(counted, numeric_value_count)
 }
+
+///|
+test "Property::of resolves long names, short aliases and LM3 variants" {
+  assert_eq(@moonucd.Property::of("White_Space"), Some(@moonucd.WhiteSpace))
+  assert_eq(@moonucd.Property::of("WSpace"), Some(@moonucd.WhiteSpace))
+  assert_eq(@moonucd.Property::of("space"), Some(@moonucd.WhiteSpace))
+  assert_eq(@moonucd.Property::of("Alpha"), Some(@moonucd.Alphabetic))
+  assert_eq(@moonucd.Property::of("XIDC"), Some(@moonucd.XidContinue))
+  assert_eq(
+    @moonucd.Property::of("ExtPict"),
+    Some(@moonucd.ExtendedPictographic),
+  )
+  assert_eq(
+    @moonucd.Property::of("is_default_ignorable_code_point"),
+    Some(@moonucd.DefaultIgnorableCodePoint),
+  )
+  assert_eq(@moonucd.Property::of("NoSuchProp"), None)
+}
+
+///|
+test "enums derive Compare, Hash, ToJson and FromJson" {
+  assert_true(@moonucd.Category::Lu < @moonucd.Category::Ll)
+  assert_true(@moonucd.Bidi::L < @moonucd.Bidi::R)
+  assert_true(@moonucd.Numeric::Decimal < @moonucd.Numeric::Numeric)
+  assert_true(@moonucd.Property::Alphabetic < @moonucd.Property::Math)
+  let cat_json = ToJson::to_json(@moonucd.Category::Lt)
+  let cat_back : @moonucd.Category = @json.from_json(cat_json)
+  assert_eq(cat_back, @moonucd.Category::Lt)
+  let bidi_back : @moonucd.Bidi = @json.from_json(
+    ToJson::to_json(@moonucd.Bidi::RLI),
+  )
+  assert_eq(bidi_back, @moonucd.Bidi::RLI)
+  let m : Map[@moonucd.Category, Int32] = Map([])
+  m[@moonucd.Category::Nd] = 10
+  assert_eq(m.get(@moonucd.Category::Nd), Some(10))
+}
+
+///|
+test "locale-sensitive casing (Turkic, Lithuanian, Dutch)" {
+  assert_eq(@moonucd.upper_with(Turkic, "istanbul"), "\u{0130}STANBUL")
+  assert_eq(@moonucd.lower_with(Turkic, "ISTANBUL"), "\u{0131}stanbul")
+  assert_eq(@moonucd.lower_with(Turkic, "\u{0130}STANBUL"), "istanbul")
+  assert_eq(@moonucd.lower_with(Turkic, "I\u{0307}"), "i")
+  assert_eq(@moonucd.lower_with(Lithuanian, "I\u{0300}"), "i\u{0307}\u{0300}")
+  assert_eq(@moonucd.lower_with(Lithuanian, "\u{00CC}"), "i\u{0307}\u{0300}")
+  assert_eq(@moonucd.upper_with(Lithuanian, "i\u{0307}"), "I")
+  assert_eq(@moonucd.title_with(Default, "ijsland"), "Ijsland")
+  assert_eq(@moonucd.title_with(Dutch, "ijsland"), "IJsland")
+  assert_eq(@moonucd.title_with(Dutch, "\u{00ED}jsland"), "\u{00CD}Jsland")
+  assert_eq(@moonucd.title_with(Turkic, "istanbul"), "\u{0130}stanbul")
+}
+
+///|
+test "caseless_eq matches fold equality without allocation" {
+  assert_true(@moonucd.caseless_eq("Stra\u{00DF}e", "STRASSE"))
+  assert_true(@moonucd.caseless_eq("Hello", "hElLo"))
+  assert_true(
+    @moonucd.caseless_eq(
+      "\u{03A3}\u{03BF}\u{03C6}\u{03BF}\u{03C2}", "\u{03C3}\u{039F}\u{03A6}\u{039F}\u{03C3}",
+    ),
+  )
+  assert_true(@moonucd.caseless_eq("\u{FB03}", "FFI"))
+  assert_true(!@moonucd.caseless_eq("Stra\u{00DF}e", "STRASS"))
+  assert_true(!@moonucd.caseless_eq("abc", "abcd"))
+  assert_true(@moonucd.caseless_eq("", ""))
+}
+
+///|
+test "moonknob 3-layer configs enforce Preset < Config < Flat and Wins/OnClash" {
+  let base : @moonucd.WidthConfig = {
+    ambiguous: 2,
+    strip_ansi: true,
+    tab_width: 4,
+  }
+  assert_eq(@moonucd.resolve_width_config().ambiguous, 1)
+  assert_eq(@moonucd.resolve_width_config(config=base).ambiguous, 2)
+  assert_eq(
+    @moonucd.resolve_width_config(config=base, ambiguous=1).ambiguous,
+    1,
+  )
+  assert_eq(
+    @moonucd.resolve_width_config(config=base, ambiguous=1, wins=Base).ambiguous,
+    2,
+  )
+  let warns : Array[String] = []
+  let resolved = @moonucd.resolve_width_config(
+    config=base,
+    ambiguous=1,
+    clash=@moonknob.Warn(msg => warns.push(msg)),
+  )
+  assert_eq(resolved.ambiguous, 1)
+  assert_eq(warns.length(), 1)
+  let lb = @moonucd.resolve_linebreak_config(style=Strict, break_all=true)
+  assert_eq(lb.style, @moonucd.Strict)
+  assert_true(lb.break_all)
+  let col = @moonucd.resolve_collate_config(strength=Primary, numeric=true)
+  assert_eq(col.strength, @moonucd.Primary)
+  assert_true(col.numeric)
+  let sec = @moonucd.resolve_security_config(
+    level=SingleScript,
+    check_trojan=false,
+  )
+  assert_eq(sec.level, @moonucd.SingleScript)
+  assert_true(!sec.check_trojan)
+}
